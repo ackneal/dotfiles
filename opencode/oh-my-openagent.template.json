@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/master/assets/oh-my-opencode.schema.json",
+  "auto_update": true,
+  "categories": {
+    "ultrabrain": {
+      "model": "__PROVIDER__/claude-opus-4.7",
+      "variant": "max"
+    },
+    "deep": {
+      "model": "__PROVIDER__/claude-sonnet-4.6",
+      "variant": "max"
+    },
+    "craftsman": {
+      "model": "__PROVIDER__/claude-sonnet-4.6",
+      "variant": "high"
+    },
+    "utility": {
+      "model": "__PROVIDER__/claude-haiku-4.5",
+      "variant": "max"
+    },
+    "scout": {
+      "model": "__PROVIDER__/claude-haiku-4.5",
+      "variant": "high"
+    },
+    "visual-engineering": {
+      "model": "__PROVIDER__/gemini-3.1-pro-preview",
+      "variant": "high"
+    },
+    "writing": {
+      "model": "__PROVIDER__/claude-sonnet-4.6"
+    }
+  },
+  "agents": {
+    "oracle": {
+      "category": "ultrabrain"
+    },
+    "prometheus": {
+      "category": "deep"
+    },
+    "metis": {
+      "category": "deep"
+    },
+    "sisyphus": {
+      "category": "craftsman"
+    },
+    "sisyphus-junior": {
+      "category": "utility"
+    },
+    "explore": {
+      "category": "scout"
+    },
+    "multimodal-looker": {
+      "category": "visual-engineering"
+    },
+    "atlas": {
+      "category": "writing"
+    }
+  },
+  "experimental": {
+    "dynamic_context_pruning": {
+      "enabled": true,
+      "notification": "minimal",
+      "turn_protection": {
+        "enabled": true,
+        "turns": 3
+      },
+      "strategies": {
+        "deduplication": {
+          "enabled": true
+        },
+        "supersede_writes": {
+          "enabled": true
+        },
+        "purge_errors": {
+          "enabled": true,
+          "turns": 5
+        }
+      }
+    },
+    "aggressive_truncation": true,
+    "truncate_all_tool_outputs": true
+  }
+}

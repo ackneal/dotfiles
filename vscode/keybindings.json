@@ -1,13 +1,17 @@
 [
+    // === Side Bar & Navigation ===
+    // Toggle sidebar visibility or focus explorer using ctrl+a
     {
         "key": "ctrl+a",
-        "command": "workbench.action.toggleSidebarVisibility"
+        "command": "workbench.action.toggleSidebarVisibility",
+        "when": "explorerViewletVisible"
     },
     {
         "key": "ctrl+a",
         "command": "workbench.view.explorer",
         "when": "!explorerViewletVisible"
     },
+    // Navigate between editor tabs using Vim-style keys (Normal mode only)
     {
         "key": "ctrl+h",
         "command": "workbench.action.previousEditor",
@@ -18,19 +22,37 @@
         "command": "workbench.action.nextEditor",
         "when": "vim.mode != 'Insert'"
     },
+
+    // === File Explorer Customization ===
+    // Completely disable Enter for renaming to ensure it only opens files
     {
         "key": "enter",
         "command": "-renameFile",
-        "when": "explorerViewletVisible && filesExplorerFocus && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus"
+        "when": "filesExplorerFocus && !inputFocus"
     },
+    // Map 'r' to rename files in explorer (Vim-like behavior)
+    {
+        "key": "r",
+        "command": "renameFile",
+        "when": "filesExplorerFocus && !inputFocus"
+    },
+
+    // === Terminal Management ===
+    // Rebind cmd+t to move terminal to editor area (Better for long logs/debugs)
     {
         "key": "cmd+t",
         "command": "-workbench.action.showAllSymbols"
     },
     {
-        "key": "ctrl+cmd",
+        "key": "cmd+t",
+        "command": "workbench.action.terminal.moveToEditor"
+    },
+    // Switch between terminal instances
+    {
+        "key": "ctrl+cmd+t",
         "command": "workbench.action.terminal.switchTerminal"
     },
+    // Focus navigation for split terminal panes
     {
         "key": "cmd+]",
         "command": "workbench.action.terminal.focusNextPane",
@@ -41,8 +63,17 @@
         "command": "workbench.action.terminal.focusPreviousPane",
         "when": "terminalFocus && terminalProcessSupported"
     },
+
+    // === Productivity Enhancements ===
+    // Quickly jump to the most recently used editor
     {
-        "key": "cmd+t",
-        "command": "workbench.action.terminal.moveToEditor"
+        "key": "ctrl+e",
+        "command": "workbench.action.openPreviousRecentlyUsedEditorInGroup",
+        "when": "!inputFocus"
+    },
+    // Sync sidebar explorer with the currently active file
+    {
+        "key": "cmd+shift+e",
+        "command": "workbench.files.action.showActiveFileInExplorer"
     }
 ]
