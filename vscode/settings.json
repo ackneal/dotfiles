@@ -1,5 +1,7 @@
 {
     // === Basic & UI ===
+    "editor.fontSize": 13,
+    "chat.viewSessions.orientation": "stacked",
     "workbench.colorTheme": "Ayu Dark Bordered",
     "workbench.colorCustomizations": {
         "editorCursor.foreground": "#c7c7c7",
@@ -27,6 +29,15 @@
                 "z",
                 "a"
             ]
+        },
+        {
+            "before": [
+                "g",
+                "r"
+            ],
+            "commands": [
+                "editor.action.goToReferences"
+            ]
         }
     ],
     // === General Editor Tweaks ===
@@ -47,6 +58,7 @@
     },
     "python.languageServer": "Pylance",
     "python.analysis.typeCheckingMode": "basic",
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
     // === Golang (Optimized for gopls) ===
     "[go]": {
         "editor.defaultFormatter": "golang.go",
@@ -58,6 +70,7 @@
     "go.useLanguageServer": true,
     "go.lintTool": "golangci-lint",
     "go.formatTool": "goimports",
+    "go.toolsManagement.autoUpdate": true,
     // === Rust (Optimized for rust-analyzer) ===
     "[rust]": {
         "editor.defaultFormatter": "rust-lang.rust-analyzer",
