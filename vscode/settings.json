@@ -1,20 +1,28 @@
 {
-    // === Basic & UI ===
-    "editor.fontSize": 13,
-    "chat.viewSessions.orientation": "stacked",
+    // ==========================================
+    // 1. Basic & UI
+    // ==========================================
     "workbench.colorTheme": "Ayu Dark Bordered",
+    "workbench.startupEditor": "none",
+    "chat.viewSessions.orientation": "stacked",
     "workbench.colorCustomizations": {
         "editorCursor.foreground": "#c7c7c7",
         "terminalCursor.foreground": "#c7c7c7"
     },
-    "workbench.startupEditor": "none",
-    // === Typography & Terminal ===
-    // Default configuration supports Nerd Fonts to ensure terminal icons and zsh prompts display perfectly.
+    // ==========================================
+    // 2. Typography & Terminal
+    // ==========================================
+    "editor.fontSize": 13,
+    // Supports Nerd Fonts to ensure terminal icons and zsh prompts display perfectly
     "editor.fontFamily": "'JetBrainsMono Nerd Font', 'Hack Nerd Font', 'FiraCode Nerd Font', Consolas, monospace",
     "editor.fontLigatures": true,
     "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font', 'Hack Nerd Font', monospace",
     "terminal.integrated.copyOnSelection": true,
-    // === Vim Configuration ===
+    // ==========================================
+    // 3. Vim Configuration
+    // ==========================================
+    "editor.cursorStyle": "block",
+    "editor.lineNumbers": "relative",
     "vim.foldfix": true,
     "vim.hlsearch": true,
     "vim.useSystemClipboard": true,
@@ -40,14 +48,18 @@
             ]
         }
     ],
-    // === General Editor Tweaks ===
-    "editor.cursorStyle": "block",
-    "editor.lineNumbers": "relative",
+    // ==========================================
+    // 4. General Editor Tweaks
+    // ==========================================
     "editor.minimap.enabled": false,
     "editor.formatOnSave": true,
     "files.trimTrailingWhitespace": true,
     "files.insertFinalNewline": true,
-    // === Python (Optimized for uv & Ruff) ===
+    // Only show inlay hints when holding Ctrl+Alt (Cmd+Option on Mac) to keep the editor view clean
+    "editor.inlayHints.enabled": "offUnlessPressed",
+    // ==========================================
+    // 5. Python (uv + Basedpyright + Ruff)
+    // ==========================================
     "[python]": {
         "editor.defaultFormatter": "charliermarsh.ruff",
         "editor.formatOnSave": true,
@@ -56,22 +68,32 @@
             "source.organizeImports.ruff": "explicit"
         }
     },
-    "python.languageServer": "Pylance",
-    "python.analysis.typeCheckingMode": "basic",
+    // Disable Microsoft's native language server to prevent conflicts with the Basedpyright extension
+    "python.languageServer": "None",
+    "python.analysis.typeCheckingMode": "off",
+    // Default Python path tailored for uv or standard virtual environments
     "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
-    // === Golang (Optimized for gopls) ===
+    // ==========================================
+    // 6. Go (gopls + golangci-lint)
+    // ==========================================
     "[go]": {
         "editor.defaultFormatter": "golang.go",
         "editor.formatOnSave": true,
         "editor.codeActionsOnSave": {
-            "source.organizeImports": "always"
+            "source.organizeImports": "explicit"
         }
     },
     "go.useLanguageServer": true,
+    "go.formatTool": "default",
     "go.lintTool": "golangci-lint",
-    "go.formatTool": "goimports",
+    "go.lintOnSave": "package",
+    "go.lintFlags": [
+        "--fast"
+    ],
     "go.toolsManagement.autoUpdate": true,
-    // === Rust (Optimized for rust-analyzer) ===
+    // ==========================================
+    // 7. Rust (rust-analyzer + clippy)
+    // ==========================================
     "[rust]": {
         "editor.defaultFormatter": "rust-lang.rust-analyzer",
         "editor.formatOnSave": true,
