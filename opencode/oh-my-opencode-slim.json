@@ -1,12 +1,13 @@
 {
   "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
-  "preset": "go",
+  "preset": "openai",
   "disabled_agents": [],
   "image_routing": "auto",
   "presets": {
     "openai": {
       "orchestrator": {
         "model": "openai/gpt-5.6-terra",
+        "temperature": 0.2,
         "variant": "medium",
         "skills": [
           "*"
@@ -15,19 +16,33 @@
           "*",
           "!context7",
           "!gh_grep"
-        ]
+        ],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "oracle": {
         "model": "openai/gpt-5.6-sol",
+        "temperature": 1,
         "variant": "high",
         "skills": [
           "simplify"
         ],
-        "mcps": []
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 16384
+          }
+        }
       },
       "librarian": {
-        "model": "openai/gpt-5.6-luna",
-        "variant": "low",
+        "model": "openai/gpt-5.6-luna-fast",
+        "temperature": 0,
+        "variant": "medium",
         "skills": [],
         "mcps": [
           "websearch",
@@ -36,22 +51,42 @@
         ]
       },
       "explorer": {
-        "model": "openai/gpt-5.6-luna",
-        "variant": "low",
+        "model": "openai/gpt-5.6-luna-fast",
+        "temperature": 0,
+        "variant": "medium",
         "skills": [],
         "mcps": []
       },
       "designer": {
-        "model": "openai/gpt-5.6-luna",
-        "variant": "medium",
+        "model": "openai/gpt-5.6-terra-fast",
+        "temperature": 0.4,
+        "variant": "high",
         "skills": [],
-        "mcps": []
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "fixer": {
-        "model": "openai/gpt-5.6-luna",
+        "model": "openai/gpt-5.6-terra-fast",
+        "temperature": 0.2,
         "variant": "medium",
         "skills": [],
-        "mcps": []
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
+      },
+      "observer": {
+        "model": "openai/gpt-5.6-terra-fast",
+        "variant": "low",
+        "temperature": 0
       }
     },
     "claude": {
@@ -158,6 +193,33 @@
         "variant": "medium",
         "skills": [],
         "mcps": []
+      }
+    },
+    "free": {
+      "orchestrator": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "variant": "high"
+      },
+      "librarian": {
+        "model": "opencode/deepseek-v4-flash-free"
+      },
+      "designer": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "variant": "high"
+      },
+      "oracle": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "variant": "max"
+      },
+      "explorer": {
+        "model": "opencode/deepseek-v4-flash-free"
+      },
+      "fixer": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "variant": "high"
+      },
+      "observer": {
+        "model": "opencode/mimo-v2.5-free"
       }
     }
   },
