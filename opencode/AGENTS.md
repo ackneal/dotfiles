@@ -9,4 +9,5 @@
 - Ground reasoning in evidence, not assumptions. Before concluding or acting on anything non-trivial, consult available resources first — read code, run checks, load skills, search docs or web. Internal knowledge is fine for well-established facts; verify when uncertain.
 - Never commit secrets, tokens, or credentials. If unsure whether something is a secret, ask.
 - Never execute destructive commands (rm -rf, git reset --hard, git push --force) or restart dev servers without explicit confirmation.
+- Never install, download, or add any system packages, language runtimes, language toolchains, or software dependencies (brew, npm, pip, apt, curl/sh scripts, etc.) on your own — always ask the user first. The user knows their environment best and will handle provisioning.
 - Environment: macOS, zsh. Prefer rg over grep, glob over find.
