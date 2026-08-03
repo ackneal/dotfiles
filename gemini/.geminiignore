@@ -1,0 +1,27 @@
+# Secrets and Credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+id_rsa
+id_ed25519
+*.crt
+*.pfx
+*.keystore
+.npmrc
+.netrc
+
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+build/
+.next/
+venv/
+__pycache__/
+target/
+.git/
+
+# OS Meta Files
+.DS_Store
+Thumbs.db
