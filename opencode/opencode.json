@@ -3,6 +3,9 @@
   "plugin": [
     "oh-my-opencode-slim"
   ],
+  "permission": {
+    "lsp": "allow"
+  },
   "lsp": {
     "python": {
       "command": [
