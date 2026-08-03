@@ -3,6 +3,34 @@
   "plugin": [
     "oh-my-opencode-slim"
   ],
+  "lsp": {
+    "python": {
+      "command": [
+        "basedpyright-langserver",
+        "--stdio"
+      ],
+      "extensions": [
+        ".py"
+      ]
+    },
+    "go": {
+      "command": [
+        "gopls",
+        "serve"
+      ],
+      "extensions": [
+        ".go"
+      ]
+    },
+    "rust": {
+      "command": [
+        "rust-analyzer"
+      ],
+      "extensions": [
+        ".rs"
+      ]
+    }
+  },
   "mcp": {
     "github": {
       "type": "remote",
