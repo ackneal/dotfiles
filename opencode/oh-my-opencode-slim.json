@@ -141,8 +141,9 @@
     },
     "go": {
       "orchestrator": {
-        "model": "opencode-go/deepseek-v4-pro",
-        "variant": "max",
+        "model": "opencode-go/deepseek-v4-flash",
+        "temperature": 0.2,
+        "variant": "high",
         "skills": [
           "*"
         ],
@@ -150,19 +151,33 @@
           "*",
           "!context7",
           "!gh_grep"
-        ]
+        ],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "oracle": {
-        "model": "opencode-go/qwen3.7-max",
+        "model": "opencode-go/qwen3.8-max",
+        "temperature": 1,
         "variant": "max",
         "skills": [
           "simplify"
         ],
-        "mcps": []
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 16384
+          }
+        }
       },
       "librarian": {
         "model": "opencode-go/deepseek-v4-flash",
-        "variant": "high",
+        "temperature": 0,
+        "variant": "medium",
         "skills": [],
         "mcps": [
           "websearch",
@@ -172,25 +187,41 @@
       },
       "explorer": {
         "model": "opencode-go/deepseek-v4-flash",
-        "variant": "high",
+        "temperature": 0,
+        "variant": "medium",
         "skills": [],
         "mcps": []
       },
       "designer": {
-        "model": "opencode-go/kimi-k2.7-code",
+        "model": "opencode-go/deepseek-v4-flash",
+        "temperature": 0.4,
         "variant": "medium",
         "skills": [],
-        "mcps": []
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "fixer": {
-        "model": "opencode-go/kimi-k2.7-code",
-        "variant": "medium",
+        "model": "opencode-go/deepseek-v4-flash",
+        "temperature": 0.2,
+        "variant": "high",
         "skills": [],
-        "mcps": []
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "observer": {
-        "model": "opencode-go/kimi-k2.6",
-        "variant": "medium",
+        "model": "opencode-go/gpt-5.6-luna",
+        "temperature": 0,
+        "variant": "low",
         "skills": [],
         "mcps": []
       }
@@ -198,28 +229,88 @@
     "free": {
       "orchestrator": {
         "model": "opencode/deepseek-v4-flash-free",
-        "variant": "high"
-      },
-      "librarian": {
-        "model": "opencode/deepseek-v4-flash-free"
-      },
-      "designer": {
-        "model": "opencode/deepseek-v4-flash-free",
-        "variant": "high"
+        "temperature": 0.2,
+        "variant": "high",
+        "skills": [
+          "*"
+        ],
+        "mcps": [
+          "*",
+          "!context7",
+          "!gh_grep"
+        ],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "oracle": {
         "model": "opencode/deepseek-v4-flash-free",
-        "variant": "max"
+        "temperature": 1,
+        "variant": "max",
+        "skills": [
+          "simplify"
+        ],
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 16384
+          }
+        }
+      },
+      "librarian": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "temperature": 0,
+        "variant": "medium",
+        "skills": [],
+        "mcps": [
+          "websearch",
+          "context7",
+          "gh_grep"
+        ]
       },
       "explorer": {
-        "model": "opencode/deepseek-v4-flash-free"
+        "model": "opencode/deepseek-v4-flash-free",
+        "temperature": 0,
+        "variant": "medium",
+        "skills": [],
+        "mcps": []
+      },
+      "designer": {
+        "model": "opencode/deepseek-v4-flash-free",
+        "temperature": 0.4,
+        "variant": "high",
+        "skills": [],
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "fixer": {
         "model": "opencode/deepseek-v4-flash-free",
-        "variant": "high"
+        "temperature": 0.2,
+        "variant": "high",
+        "skills": [],
+        "mcps": [],
+        "options": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 4096
+          }
+        }
       },
       "observer": {
-        "model": "opencode/mimo-v2.5-free"
+        "model": "opencode/mimo-v2.5-free",
+        "temperature": 0,
+        "variant": "medium",
+        "skills": [],
+        "mcps": []
       }
     }
   },
