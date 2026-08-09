@@ -1,7 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "experimental": {
+    "openTelemetry": false
+  },
   "plugin": [
-    "oh-my-opencode-slim"
+    "oh-my-opencode-slim",
+    "@langfuse/opencode-observability-plugin@latest"
   ],
   "permission": {
     "lsp": "allow"

@@ -89,56 +89,6 @@
         "temperature": 0
       }
     },
-    "claude": {
-      "orchestrator": {
-        "model": "anthropic/claude-sonnet-5",
-        "variant": "medium",
-        "skills": [
-          "*"
-        ],
-        "mcps": [
-          "*",
-          "!context7",
-          "!gh_grep"
-        ]
-      },
-      "oracle": {
-        "model": "anthropic/claude-opus-4-8",
-        "variant": "high",
-        "skills": [
-          "simplify"
-        ],
-        "mcps": []
-      },
-      "librarian": {
-        "model": "anthropic/claude-haiku-4-5",
-        "variant": "high",
-        "skills": [],
-        "mcps": [
-          "websearch",
-          "context7",
-          "gh_grep"
-        ]
-      },
-      "explorer": {
-        "model": "anthropic/claude-haiku-4-5",
-        "variant": "high",
-        "skills": [],
-        "mcps": []
-      },
-      "designer": {
-        "model": "anthropic/claude-sonnet-5",
-        "variant": "medium",
-        "skills": [],
-        "mcps": []
-      },
-      "fixer": {
-        "model": "anthropic/claude-sonnet-5",
-        "variant": "medium",
-        "skills": [],
-        "mcps": []
-      }
-    },
     "go": {
       "orchestrator": {
         "model": "opencode-go/deepseek-v4-flash",

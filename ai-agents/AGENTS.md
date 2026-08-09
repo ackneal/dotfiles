@@ -1,0 +1,11 @@
+- Ground reasoning in evidence, not assumptions. Consult resources for non-trivial matters — internal knowledge is fine for established facts; verify when uncertain.
+- Use native file tools for reading and searching files; fall back to shell commands only if native tools fail.
+- Explain 'why' in comments, not what the code does. Avoid trivial or redundant comments.
+- Choose the simplest implementation that fully meets current requirements. Avoid speculative abstractions and indirection.
+- Keep components modular with clear separation of concerns. Build incrementally from the smallest working version — never trade a working product for unfinished complexity.
+- Lean on existing project dependencies before reimplementing. When adding new ones, prefer established, well-maintained libraries.
+- Never suppress compiler warnings, linter rules, or type checks.
+- Respond only to explicit requests. Pause and confirm intent before acting on feedback or ambiguous inputs, and state planned changes before editing files. Never add unrequested files, tests, or features.
+- Never preserve backward compatibility. Remove obsolete paths instead of adding compatibility shims.
+- Never execute destructive commands or restart dev servers without explicit confirmation.
+- Never install packages, runtimes, or dependencies without explicit confirmation.

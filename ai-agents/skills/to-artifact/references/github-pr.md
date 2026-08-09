@@ -2,16 +2,21 @@
 
 ## Check Project Template First
 
-**Always check for a project-level `pull_request_template.md` before writing.** If the repo has one, follow it exactly — it takes priority over the structure below.
+**Always check `.github/` for project PR templates before writing.**
 
-```bash
-git ls-files | grep pull_request_template
-# or look in the .github/ directory
-```
+Before drafting, check for templates under `.github/`:
 
-Many repos define required sections (e.g., Objective, Description, Checklist) and a title format. Match them.
+terminal(command="git ls-files .github/ | grep -i 'template'")
 
-Only use the structure below when no project-level template exists.
+Valid template names & structures under `.github/`:
+- `.github/pull_request_template.md` (or `.txt`, uppercase `PULL_REQUEST_TEMPLATE`)
+- `.github/PULL_REQUEST_TEMPLATE/` (directory containing multiple `*.md` / `*.txt` templates, e.g., `feature.md`, `bug_fix.md`)
+
+If any template is found:
+- Read and follow its exact section structure and required checklist.
+- If multiple templates exist in `.github/PULL_REQUEST_TEMPLATE/`, pick the one matching the PR type.
+- Project templates take 100% priority over the fallback structure below.
+
 
 ## Philosophy
 
