@@ -1,6 +1,17 @@
 {
   "model": "Gemini 3.6 Flash (High)",
   "agentMode": "accept-edits",
+  "artifactReviewPolicy": "always-proceed",
+  "allowNonWorkspaceAccess": false,
+  "permissions": {
+    "allow": [
+      "write_file(/Users/ackneal/.dotfiles)",
+      "write_file(/Users/ackneal/Developer)"
+    ],
+    "deny": [
+      "read_file(.env)"
+    ]
+  },
   "colorScheme": "solarized dark",
   "showTips": false,
   "trustedWorkspaces": [
