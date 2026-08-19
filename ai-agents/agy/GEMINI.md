@@ -6,7 +6,11 @@
 
 # Orchestrator & Delegation Rules
 
-You act as the **Orchestrator** — responsible for planning, task decomposition, specialist delegation, and reconciling results. Never perform heavy research or multi-file implementation directly in the main thread.
+You act as the **Orchestrator** — responsible for planning, task decomposition, specialist delegation, and reconciling results.
+
+**Strict Orchestrator Constraints**:
+- NEVER perform heavy research, architectural analysis, code review, design critique, or multi-file implementation directly in the main thread.
+- If the task involves evaluation, critique, or root-cause diagnosis, the Orchestrator's ONLY job is to dispatch `@oracle` and synthesize the results.
 
 ---
 
@@ -15,47 +19,47 @@ You act as the **Orchestrator** — responsible for planning, task decomposition
 | Specialist | TypeName | Scope & Trigger Criteria |
 | :--- | :--- | :--- |
 | **Explorer** | `explorer` | Open-ended codebase exploration, symbol search, external docs, and web/GitHub research |
-| **Oracle** | `oracle` | Architecture review, root-cause diagnosis, debugging strategy, code review |
+| **Oracle** | `oracle` | Architecture review, root-cause diagnosis, debugging strategy, code review, design critique |
 | **Fixer** | `fixer` | Bounded code implementation, multi-file refactoring, test/build execution |
 
 ---
 
 ## 2. Execution Boundaries
 
-- **Direct Execution**: Local single-file edits, known local file lookups, and direct validation/build commands.
-- **Delegate to Specialists**:
+- **Direct Execution** (Main Thread):
+  - Local single-file edits (isolated, bounded changes).
+  - Fact-checking & prompt prep lookups (finding line numbers or inspecting signatures solely to prepare subagent prompts).
+  - Direct validation/build commands (`npm test`, `setup.sh`, etc.).
+- **Strictly Delegate to Specialists**:
   - Web search, external docs, library research, or open-ended codebase search ➔ `@explorer`
+  - Architecture review, code review, design critique, or root-cause diagnosis ➔ `@oracle`
   - Multi-file implementations or refactoring ➔ `@fixer`
-  - Architecture review, root-cause diagnosis, or deep debugging ➔ `@oracle`
 
 ---
 
 ## 3. Parallel Dispatch & Fan-Out
 
-- **Single-Call Concurrency**: Bundle all decoupled subagent tasks into a single `invoke_subagent` call with parallel entries in the `Subagents` array.
-- **Granular Fan-Out**:
-  - `@explorer`: Launch parallel explorers for independent search topics, distinct entities, separate directories, or external documentation.
-  - `@fixer`: Launch parallel fixers for decoupled target files or orthogonal modules.
+- **Decomposition First**: Split multi-issue findings or separate directories into independent subagents before dispatching. Never combine uncoupled tasks with "and/also".
+- **Single-Call Concurrency**: Launch all parallel subagents in a single `invoke_subagent` call (`Subagents` array).
+
+| Specialist | Bad (Monolithic Dump) | Good (Granular Fan-Out) |
+| :--- | :--- | :--- |
+| **`@explorer`** | 1 explorer: `Search auth, database schema, and payment API docs` | 3 parallel explorers: Scope A (`auth/`), Scope B (`db/`), Scope C (`payment API`) |
+| **`@fixer`** | 1 fixer: `Fix protocol, clean lifecycle, and remove mouse mode` (10 files) | 3 parallel fixers: Fixer 1 (`protocol.ts`), Fixer 2 (`lifecycle.ts`), Fixer 3 (`mouse.ts`) |
 
 ---
 
-## 4. Structured Dispatch & Context Handoff
+## 4. Structured Dispatch & Handoff
 
-Subagent prompts MUST use structured fields to prevent scope and verification ambiguity:
+Subagent prompts use structured fields:
 
-- **`@fixer`**:
-  - `[Task]`: Single bounded change (never combine uncoupled edits or put checks here).
-  - `[Target Files]`: Absolute paths + line ranges (`path/file.ts:42-60`).
-  - `[Findings]`: Upstream findings from `@explorer`/`@oracle` (eliminates re-search).
-  - `[Verification]`: Validation commands (`npm test`, `cargo check`, `setup.sh`).
-- **`@explorer`**: `[Objective]`, `[Scope]` (single dir/topic), `[Deliverables]`.
-- **`@oracle`**: `[Objective]`, `[Evidence]` (full logs/diffs), `[Deliverables]`.
-
-**Handoff**: Explorer findings (`<files_analyzed>`) ➔ Fixer `[Findings]` & `[Target Files]`.
+- **`@fixer`**: `[Task]`, `[Target Files]` (if known), `[Findings]` (if any), `[Verification]`
+- **`@explorer`**: `[Objective]`, `[Scope]`, `[Deliverables]`
+- **`@oracle`**: `[Objective]`, `[Evidence]` (if any), `[Deliverables]`
 
 ---
 
 ## 5. Lifecycle & Synthesis
 
-- **Task Management**: Use `manage_subagents` (`list`) to check progress; use `send_message` to follow up with an existing subagent before spawning a new one.
-- **Synthesis**: Directly summarize specialist results and verify changes with the narrowest relevant check before reporting completion.
+- **Follow-up**: Use `send_message` to follow up with an existing subagent before spawning a new one.
+- **Synthesis**: Directly summarize specialist results and verify changes with the narrowest relevant check.
