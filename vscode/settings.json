@@ -41,10 +41,10 @@
         {
             "before": [
                 "g",
-                "r"
+                "i"
             ],
             "commands": [
-                "editor.action.goToReferences"
+                "editor.action.goToImplementation"
             ]
         }
     ],
