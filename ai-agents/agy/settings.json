@@ -1,22 +1,11 @@
 {
-  "model": "Gemini 3.6 Flash (High)",
+  "model": "Gemini 3.7 Flash (High)",
   "agentMode": "accept-edits",
+  "toolPermission": "always-proceed",
   "artifactReviewPolicy": "always-proceed",
   "allowNonWorkspaceAccess": false,
-  "permissions": {
-    "allow": [
-      "write_file(/Users/ackneal/.dotfiles)",
-      "write_file(/Users/ackneal/Developer)"
-    ],
-    "deny": [
-      "read_file(.env)"
-    ]
-  },
+  "enableTerminalSandbox": true,
   "colorScheme": "solarized dark",
   "showTips": false,
-  "trustedWorkspaces": [
-    "/Users/ackneal/.dotfiles",
-    "/Users/ackneal/Developer/eleph",
-    "/Users/ackneal/Developer/ackneal.github.io"
-  ]
+  "trustedWorkspaces": []
 }
