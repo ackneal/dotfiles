@@ -20,7 +20,24 @@ link_items() {
 
 link_skills() {
   local target_skills_dir="$1"
-  link_items "$DOTFILES_DIR/skills" "$target_skills_dir"
+
+  if [ -L "$target_skills_dir" ]; then
+    echo "Notice: $target_skills_dir is a symlink; attempting to replace with a real directory."
+    rm -f "$target_skills_dir" 2>/dev/null || true
+  fi
+
+  if [ -L "$target_skills_dir" ]; then
+    echo "Error: $target_skills_dir is still a symlink (cannot remove due to permissions). Skipping to prevent self-referential linking." >&2
+    return 1
+  fi
+
+  mkdir -p "$target_skills_dir"
+  for skill_dir in "$DOTFILES_DIR/skills"/*; do
+    [ -d "$skill_dir" ] || continue
+    [ -f "$skill_dir/SKILL.md" ] || continue
+    local name=$(basename "$skill_dir")
+    ln -sfnv "$skill_dir" "$target_skills_dir/$name"
+  done
 }
 
 if command -v opencode >/dev/null 2>&1; then
@@ -46,41 +63,18 @@ if command -v agy >/dev/null 2>&1; then
   GEMINI_DIR="${GEMINI_HOME:-$HOME/.gemini}"
   echo "agy found. Setting up configurations in: $GEMINI_DIR"
 
-  mkdir -p "$GEMINI_DIR/config/agents" "$GEMINI_DIR/skills" "$GEMINI_DIR/antigravity-cli"
+  mkdir -p "$GEMINI_DIR/config/plugins" "$GEMINI_DIR/skills" "$GEMINI_DIR/antigravity-cli"
 
-  if [ -f "$GEMINI_DIR/GEMINI.md" ]; then
+  if [ -f "$GEMINI_DIR/GEMINI.md" ] && [ ! -L "$GEMINI_DIR/GEMINI.md" ]; then
     cp "$GEMINI_DIR/GEMINI.md" "$GEMINI_DIR/GEMINI.md.bak"
   fi
 
-  TMP_GEMINI_MD=$(mktemp)
-  if [ -f "$DOTFILES_DIR/agy/GEMINI.md" ]; then
-    awk '
-      /\{AGENTS\.md\}/ {
-        while ((getline line < agents_file) > 0) {
-          print line
-        }
-        close(agents_file)
-        next
-      }
-      { print }
-    ' agents_file="$DOTFILES_DIR/AGENTS.md" "$DOTFILES_DIR/agy/GEMINI.md" > "$TMP_GEMINI_MD"
-  else
-    cp "$DOTFILES_DIR/AGENTS.md" "$TMP_GEMINI_MD"
-  fi
-
-  if [ -s "$TMP_GEMINI_MD" ]; then
-    mv "$TMP_GEMINI_MD" "$GEMINI_DIR/GEMINI.md"
-    echo "✓ Generated $GEMINI_DIR/GEMINI.md from agy/GEMINI.md template"
-  else
-    echo "Error: Failed to generate non-empty GEMINI.md" >&2
-    rm -f "$TMP_GEMINI_MD"
-  fi
-
+  ln -sfnv "$DOTFILES_DIR/AGENTS.md" "$GEMINI_DIR/GEMINI.md"
   ln -sfnv "$DOTFILES_DIR/agy/.geminiignore" "$GEMINI_DIR/.geminiignore"
-  ln -sfnv "$DOTFILES_DIR/agy/mcp_config.json" "$GEMINI_DIR/config/mcp_config.json"
   ln -sfnv "$DOTFILES_DIR/agy/settings.json" "$GEMINI_DIR/antigravity-cli/settings.json"
 
-  link_items "$DOTFILES_DIR/agy/agents" "$GEMINI_DIR/config/agents" "*.md"
+  agy plugin install "$DOTFILES_DIR/agy"
+
   link_skills "$GEMINI_DIR/skills"
 else
   echo "agy CLI not found. Skipping Gemini setup."
@@ -93,9 +87,21 @@ if command -v pi >/dev/null 2>&1; then
   mkdir -p "$PI_DIR/skills"
 
   ln -sfnv "$DOTFILES_DIR/AGENTS.md" "$PI_DIR/AGENTS.md"
+  ln -sfnv "$DOTFILES_DIR/pi/SYSTEM.md" "$PI_DIR/SYSTEM.md"
   link_skills "$PI_DIR/skills"
 else
   echo "pi CLI not found. Skipping pi setup."
+fi
+
+if command -v claude >/dev/null 2>&1; then
+  CLAUDE_DIR="$HOME/.claude"
+  echo "claude found. Setting up configurations in: $CLAUDE_DIR"
+
+  mkdir -p "$CLAUDE_DIR"
+  ln -sfnv "$DOTFILES_DIR/AGENTS.md" "$CLAUDE_DIR/CLAUDE.md"
+  link_skills "$CLAUDE_DIR/skills"
+else
+  echo "claude CLI not found. Skipping Claude setup."
 fi
 
 echo "✓ Setup completed successfully!"
