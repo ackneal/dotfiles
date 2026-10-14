@@ -2,15 +2,15 @@
   "mcpServers": {
     "websearch": {
       "type": "sse",
-      "url": "https://mcp.exa.ai/mcp"
+      "serverUrl": "https://mcp.exa.ai/mcp"
     },
     "context7": {
       "type": "sse",
-      "url": "https://mcp.context7.com/mcp"
+      "serverUrl": "https://mcp.context7.com/mcp"
     },
     "gh_grep": {
       "type": "sse",
-      "url": "https://mcp.grep.app"
+      "serverUrl": "https://mcp.grep.app"
     }
   }
 }

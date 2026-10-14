@@ -2,106 +2,152 @@
 
 DOTFILES_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-link_items() {
-  local src_dir="$1"
-  local dest_dir="$2"
-  local pattern="${3:-*}"
+# Color and style definitions
+if [ -t 1 ] && [ -z "$NO_COLOR" ]; then
+  GREEN="\033[1;32m"
+  RED="\033[1;31m"
+  GRAY_BG="\033[48;5;240;97m"
+  DIM="\033[2;90m"
+  BOLD="\033[1m"
+  RESET="\033[0m"
+else
+  GREEN=""
+  RED=""
+  GRAY_BG=""
+  DIM=""
+  BOLD=""
+  RESET=""
+fi
 
-  if [ ! -d "$src_dir" ]; then
+TOTAL_ERRORS=0
+
+safe_link() {
+  local src="$1"
+  local dst="$2"
+  local label="$3"
+
+  local err
+  if err=$(ln -sfn "$src" "$dst" 2>&1); then
+    echo -e "    ${GREEN}✓${RESET} $label"
     return 0
+  else
+    echo -e "    ${RED}✖${RESET} $label ${RED}(Error: $err)${RESET}"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+    return 1
   fi
-
-  mkdir -p "$dest_dir"
-  for item in "$src_dir"/$pattern; do
-    [ -e "$item" ] || continue
-    ln -sfnv "$item" "$dest_dir/$(basename "$item")"
-  done
 }
 
 link_skills() {
   local target_skills_dir="$1"
 
   if [ -L "$target_skills_dir" ]; then
-    echo "Notice: $target_skills_dir is a symlink; attempting to replace with a real directory."
-    rm -f "$target_skills_dir" 2>/dev/null || true
+    if ! rm -f "$target_skills_dir" 2>&1; then
+      echo -e "    ${RED}✖${RESET} skills ${RED}(Error: $target_skills_dir is a symlink and cannot be replaced)${RESET}"
+      TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+      return 1
+    fi
   fi
 
-  if [ -L "$target_skills_dir" ]; then
-    echo "Error: $target_skills_dir is still a symlink (cannot remove due to permissions). Skipping to prevent self-referential linking." >&2
+  if ! mkdir -p "$target_skills_dir" 2>&1; then
+    echo -e "    ${RED}✖${RESET} skills ${RED}(Error: cannot create $target_skills_dir)${RESET}"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
     return 1
   fi
 
-  mkdir -p "$target_skills_dir"
+  local count=0
+  local fail=0
   for skill_dir in "$DOTFILES_DIR/skills"/*; do
     [ -d "$skill_dir" ] || continue
     [ -f "$skill_dir/SKILL.md" ] || continue
     local name=$(basename "$skill_dir")
-    ln -sfnv "$skill_dir" "$target_skills_dir/$name"
+    if ln -sfn "$skill_dir" "$target_skills_dir/$name" 2>/dev/null; then
+      count=$((count + 1))
+    else
+      fail=$((fail + 1))
+    fi
   done
+
+  if [ "$fail" -eq 0 ]; then
+    echo -e "    ${GREEN}✓${RESET} $count skills linked"
+    return 0
+  else
+    echo -e "    ${RED}✖${RESET} skills ${RED}(Error: failed to link $fail of $((count + fail)) skills)${RESET}"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+    return 1
+  fi
 }
 
+log_skip() {
+  local name="$1"
+  local cmd="$2"
+  printf "  ${DIM}-${RESET} %-12b ${GRAY_BG} NOT INSTALLED ${RESET} ${DIM}CLI \"%s\" not found, skipped${RESET}\n" "${DIM}$name${RESET}" "$cmd"
+}
+
+echo -e "${BOLD}Setting up AI Agent configurations...${RESET}\n"
+
+# 1. OpenCode
 if command -v opencode >/dev/null 2>&1; then
-  OPENCODE_DIR=$(opencode debug paths | awk '$1 == "config" {print $2}')
-  if [ -z "$OPENCODE_DIR" ]; then
-    OPENCODE_DIR="$HOME/.config/opencode"
-  fi
+  OPENCODE_DIR=$(opencode debug paths 2>/dev/null | awk '$1 == "config" {print $2}')
+  [ -z "$OPENCODE_DIR" ] && OPENCODE_DIR="$HOME/.config/opencode"
 
-  echo "OpenCode found. Setting up configurations in: $OPENCODE_DIR"
-
-  mkdir -p "$OPENCODE_DIR/skills"
-
-  ln -sfnv "$DOTFILES_DIR/AGENTS.md" "$OPENCODE_DIR/AGENTS.md"
-  ln -sfnv "$DOTFILES_DIR/opencode/opencode.json" "$OPENCODE_DIR/opencode.json"
-  ln -sfnv "$DOTFILES_DIR/opencode/oh-my-opencode-slim.json" "$OPENCODE_DIR/oh-my-opencode-slim.json"
-
+  echo -e "  ${BOLD}OpenCode${RESET}"
+  mkdir -p "$OPENCODE_DIR"
+  safe_link "$DOTFILES_DIR/AGENTS.md" "$OPENCODE_DIR/AGENTS.md" "AGENTS.md"
+  safe_link "$DOTFILES_DIR/opencode/opencode.json" "$OPENCODE_DIR/opencode.json" "opencode.json"
+  safe_link "$DOTFILES_DIR/opencode/oh-my-opencode-slim.json" "$OPENCODE_DIR/oh-my-opencode-slim.json" "oh-my-opencode-slim.json"
   link_skills "$OPENCODE_DIR/skills"
 else
-  echo "opencode CLI not found. Skipping OpenCode setup."
+  log_skip "OpenCode" "opencode"
 fi
 
+# 2. Gemini (Agy)
 if command -v agy >/dev/null 2>&1; then
   GEMINI_DIR="${GEMINI_HOME:-$HOME/.gemini}"
-  echo "agy found. Setting up configurations in: $GEMINI_DIR"
 
-  mkdir -p "$GEMINI_DIR/config/plugins" "$GEMINI_DIR/skills" "$GEMINI_DIR/antigravity-cli"
+  echo -e "  ${BOLD}Gemini (agy)${RESET}"
+  mkdir -p "$GEMINI_DIR/config/plugins" "$GEMINI_DIR/antigravity-cli"
 
   if [ -f "$GEMINI_DIR/GEMINI.md" ] && [ ! -L "$GEMINI_DIR/GEMINI.md" ]; then
     cp "$GEMINI_DIR/GEMINI.md" "$GEMINI_DIR/GEMINI.md.bak"
   fi
 
-  ln -sfnv "$DOTFILES_DIR/AGENTS.md" "$GEMINI_DIR/GEMINI.md"
-  ln -sfnv "$DOTFILES_DIR/agy/.geminiignore" "$GEMINI_DIR/.geminiignore"
-  ln -sfnv "$DOTFILES_DIR/agy/settings.json" "$GEMINI_DIR/antigravity-cli/settings.json"
-
-  agy plugin install "$DOTFILES_DIR/agy"
-
-  link_skills "$GEMINI_DIR/skills"
+  safe_link "$DOTFILES_DIR/AGENTS.md" "$GEMINI_DIR/GEMINI.md" "GEMINI.md"
+  safe_link "$DOTFILES_DIR/agy/.geminiignore" "$GEMINI_DIR/.geminiignore" ".geminiignore"
+  safe_link "$DOTFILES_DIR/agy/settings.json" "$GEMINI_DIR/antigravity-cli/settings.json" "settings.json"
+  safe_link "$DOTFILES_DIR/agy" "$GEMINI_DIR/config/plugins/context" "plugin: context (agents, skills, mcp)"
 else
-  echo "agy CLI not found. Skipping Gemini setup."
+  log_skip "Gemini (agy)" "agy"
 fi
 
+# 3. Pi Agent
 if command -v pi >/dev/null 2>&1; then
   PI_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
-  echo "pi found. Setting up configurations in: $PI_DIR"
 
-  mkdir -p "$PI_DIR/skills"
-
-  ln -sfnv "$DOTFILES_DIR/AGENTS.md" "$PI_DIR/AGENTS.md"
-  ln -sfnv "$DOTFILES_DIR/pi/SYSTEM.md" "$PI_DIR/SYSTEM.md"
+  echo -e "  ${BOLD}Pi Agent${RESET}"
+  mkdir -p "$PI_DIR"
+  safe_link "$DOTFILES_DIR/AGENTS.md" "$PI_DIR/AGENTS.md" "AGENTS.md"
+  safe_link "$DOTFILES_DIR/pi/SYSTEM.md" "$PI_DIR/SYSTEM.md" "SYSTEM.md"
   link_skills "$PI_DIR/skills"
 else
-  echo "pi CLI not found. Skipping pi setup."
+  log_skip "Pi Agent" "pi"
 fi
 
+# 4. Claude Code
 if command -v claude >/dev/null 2>&1; then
   CLAUDE_DIR="$HOME/.claude"
-  echo "claude found. Setting up configurations in: $CLAUDE_DIR"
 
+  echo -e "  ${BOLD}Claude Code${RESET}"
   mkdir -p "$CLAUDE_DIR"
-  ln -sfnv "$DOTFILES_DIR/AGENTS.md" "$CLAUDE_DIR/CLAUDE.md"
+  safe_link "$DOTFILES_DIR/AGENTS.md" "$CLAUDE_DIR/CLAUDE.md" "CLAUDE.md"
   link_skills "$CLAUDE_DIR/skills"
 else
-  echo "claude CLI not found. Skipping Claude setup."
+  log_skip "Claude Code" "claude"
 fi
 
-echo "✓ Setup completed successfully!"
+echo ""
+if [ "$TOTAL_ERRORS" -eq 0 ]; then
+  echo -e "${GREEN}✔${RESET} ${BOLD}Setup completed successfully!${RESET}"
+else
+  echo -e "${RED}✖${RESET} ${BOLD}Setup completed with $TOTAL_ERRORS error(s). See details above.${RESET}"
+  exit 1
+fi

@@ -1,5 +1,5 @@
 {
-  "model": "Gemini 3.7 Flash (High)",
+  "model": "Gemini 3.8 Flash (High)",
   "agentMode": "accept-edits",
   "toolPermission": "always-proceed",
   "artifactReviewPolicy": "always-proceed",
