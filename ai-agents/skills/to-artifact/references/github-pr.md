@@ -85,8 +85,8 @@ If there are no API/schema changes, omit this section entirely.
 **Only list what needs reviewer attention.** Do not enumerate every file touched. A reviewer can see the diff.
 
 Include:
-- Complex business logic (e.g., "when both `category` and `tag` filters are provided, they intersect instead of union")
-- Non-obvious design decisions (e.g., "chose database-level intersection over in-memory filtering to keep pagination consistent")
+- Complex business logic, such as when `category` and `tag` filters intersect instead of union
+- Non-obvious design decisions, such as choosing database-level intersection over in-memory filtering to keep pagination consistent
 - Performance-sensitive paths
 - New error handling that affects behavior
 
@@ -130,8 +130,8 @@ When creating a `.github/pull_request_template.md` for a new project, keep it mi
 
 ## What Not to Write
 
-- ❌ **Don't repeat the Jira ticket.** Link it. The PR is about the implementation.
-- ❌ **Don't list every file.** The diff already shows this.
-- ❌ **Don't explain obvious code.** If the reviewer can read the code and understand, no description needed.
-- ❌ **Don't narrate the branch history.** "Changed X to Y in a later commit" or "first tried A" describes the path, not the result.
-- ❌ **Don't write prose where a snippet works.** A JSON diff in Final Shape beats a paragraph of "we added field X which contains Y".
+- ❌ Don't repeat the Jira ticket. Link it. The PR is about the implementation.
+- ❌ Don't list every file. The diff already shows this.
+- ❌ Don't explain obvious code. If the reviewer can read the code and understand, no description needed.
+- ❌ Don't narrate the branch history. "Changed X to Y in a later commit" or "first tried A" describes the path, not the result.
+- ❌ Don't write prose where a snippet works. A JSON diff in Final Shape beats a paragraph of "we added field X which contains Y".

@@ -4,16 +4,16 @@
 
 A Jira ticket must clearly describe **what** needs to be done, **why**, and **how to verify completion**. The reader should not need to reverse-engineer intent from code suggestions.
 
-Language: English. Tone: factual, concise.
+Language: Match the user's language (default to English). Tone: factual, concise.
 
 ## Ticket Hierarchy Guidance
 
 Adapt the template structure based on the issue type:
 
-- **Epic**: High-level business goal, problem statement, and list of child Stories/Tasks. Skip low-level API diffs and Dev Notes.
-- **Story**: User-centric behavior (`As a... I want... So that...`), User Problem, Goals, and pass/fail Acceptance Criteria.
-- **Task / Subtask**: Technical execution contract. Includes API Diffs/Schemas, pass/fail Acceptance Criteria, and Developer Notes.
-- **Bug**: Reproduction steps, Expected vs Actual behavior, Acceptance Criteria, and Root Cause Direction.
+- Epic: High-level business goal, problem statement, and list of child Stories/Tasks. Skip low-level API diffs and Dev Notes.
+- Story: User-centric behavior (`As a... I want... So that...`), User Problem, Goals, and pass/fail Acceptance Criteria.
+- Task / Subtask: Technical execution contract. Includes API Diffs/Schemas, pass/fail Acceptance Criteria, and Developer Notes.
+- Bug: Reproduction steps, Expected vs Actual behavior, Acceptance Criteria, and Root Cause Direction.
 
 ## Universal Structure
 
@@ -31,8 +31,8 @@ Adapt the template structure based on the issue type:
 - [ ] ...
 
 ## Developer Notes
-- Direction in bullet points / pseudo-code only
-- No file paths, no full code implementations
+- Direction in bullet points, file paths, or pseudo-code hints only
+- No full code implementations
 ```
 
 ## Section Guidelines & Examples
@@ -42,22 +42,25 @@ Include ONLY if there are breaking changes, backward compatibility risks, or rem
 - State: Is it breaking? What's added? What's kept? What will be removed?
 
 ### Requirements
-- **Problem**: One paragraph explaining current limitations in natural domain language. Do not leak codebase internal file/class names into Requirements.
-- **Goals**: Numbered list of concrete observable outcomes of this change, NOT implementation steps. When the plan changes, rewrite the Goals and Spec to the new target.
-  - Good: "1. Add `category` filter to the search query"
-  - Bad: "1. Refactor the filter layer"
+Problem: One paragraph explaining current limitations in natural domain language. Do not leak codebase internal file/class names into Requirements.
+
+Goals: Numbered list of concrete observable outcomes of this change, NOT implementation steps. When the plan changes, rewrite the Goals and Spec to the new target.
+- Good: "1. Add `category` filter to the search query"
+- Bad: "1. Refactor the filter layer"
 
 ### Spec (by Ticket Type)
 
-- **API Enhancement**: Show request/response contracts. Use standard `diff` code blocks or clear JSON shapes for changes.
-  ```diff
-   {
-     "id": "123",
-  +  "category": "electronics"
-   }
-  ```
-- **Backend / Schema Change**: Describe data flow changes, new fields/tables, and how existing data maps to the new shape.
-- **Bug Fix**: Document reproduction steps, expected behavior, actual behavior, and root cause direction if known.
+For API enhancements, show request/response contracts using standard `diff` code blocks or clear JSON shapes:
+```diff
+ {
+   "id": "123",
++  "category": "electronics"
+ }
+```
+
+For backend or schema changes, describe data flow changes, new fields/tables, and how existing data maps to the new shape.
+
+For bug fixes, document reproduction steps, expected behavior, actual behavior, and root cause direction if known.
 
 ### Acceptance Criteria
 Checklist of verifiable, binary pass/fail outcomes. Must cover happy path, edge cases, backward compatibility, and validation.
@@ -65,7 +68,7 @@ Checklist of verifiable, binary pass/fail outcomes. Must cover happy path, edge 
 - Bad: `- [ ] Add unit tests for handler`
 
 ### Developer Notes
-Direction and pseudo-code hints only.
+Direction, relevant file paths, and pseudo-code hints only.
 - Good: "Pass category filter through the query chain down to the data layer."
 - Bad: "Edit `src/services/search.py` line 135, change `elif` to `if`."
 

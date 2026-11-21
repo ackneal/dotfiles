@@ -23,4 +23,4 @@ Apply the writing principles above, then follow the specific structure for your 
 
 - **GitHub PR Description**: Refer to [`references/github-pr.md`](references/github-pr.md) (check project `.github/pull_request_template.md` first; focus on what was built, key diffs, and side effects).
 - **Design Doc / Living Spec**: Keep only the decisions in force. Mark unbuilt parts as planned and list only their decided points and open evaluation items. The open-questions list holds only undecided items; delete a question once it is decided and write the answer into its section.
-- **Jira Ticket / Issue / Technical Spec**: Refer to [`references/jira.md`](references/jira.md) (focus on problem, solution, vertical slice steps, AC checklist, and developer notes).
+- **Jira Ticket / Issue / Technical Spec**: Refer to [`references/jira.md`](references/jira.md) (focus on problem, solution, AC checklist, and developer notes).
