@@ -24,6 +24,14 @@ A Jira ticket describes **what to build**. A PR description explains **what was 
 
 Do not copy-paste the Jira ticket. The PR description is a different artifact with a different audience.
 
+Write from the net diff, not from memory or the commit log:
+
+```bash
+git diff $(git merge-base origin/<base> HEAD) HEAD
+```
+
+Use the PR's base branch, which is not `main` for a stacked PR. Only what appears in this diff belongs in the description. A change added and removed inside the branch never reached the base, so it is not mentioned anywhere.
+
 ## Structure
 
 ```markdown
@@ -125,4 +133,5 @@ When creating a `.github/pull_request_template.md` for a new project, keep it mi
 - ❌ **Don't repeat the Jira ticket.** Link it. The PR is about the implementation.
 - ❌ **Don't list every file.** The diff already shows this.
 - ❌ **Don't explain obvious code.** If the reviewer can read the code and understand, no description needed.
+- ❌ **Don't narrate the branch history.** "Changed X to Y in a later commit" or "first tried A" describes the path, not the result.
 - ❌ **Don't write prose where a snippet works.** A JSON diff in Final Shape beats a paragraph of "we added field X which contains Y".

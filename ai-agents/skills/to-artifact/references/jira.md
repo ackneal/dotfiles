@@ -43,7 +43,7 @@ Include ONLY if there are breaking changes, backward compatibility risks, or rem
 
 ### Requirements
 - **Problem**: One paragraph explaining current limitations in natural domain language. Do not leak codebase internal file/class names into Requirements.
-- **Goals**: Numbered list of concrete observable outcomes, NOT implementation steps.
+- **Goals**: Numbered list of concrete observable outcomes of this change, NOT implementation steps. When the plan changes, rewrite the Goals and Spec to the new target.
   - Good: "1. Add `category` filter to the search query"
   - Bad: "1. Refactor the filter layer"
 
@@ -78,3 +78,4 @@ Direction and pseudo-code hints only.
 - ❌ Mixing "what" (Requirements) and "how" (Developer Notes) in the same section
 - ❌ Leaving edge cases unspecified (0 results, null values, boundaries)
 - ❌ Leaking internal class or variable names into user Requirements
+- ❌ Narrating the ticket's history ("originally X, changed to Y", "replaces the old approach") instead of stating the current target
