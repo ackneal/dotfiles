@@ -9,7 +9,7 @@ Writing principles for drafting crisp, human, readable specs, tickets, and PR de
 
 ## Writing Principles
 
-1. **Zero AI Fluff & Meta-Talk**: Never include conversational intros ("Here is your ticket:"), promotional filler words (`seamlessly`, `robustly`, `comprehensively`, `game-changing`), or redundant concluding summaries.
+1. **Zero AI Fluff & Meta-Talk**: Never include conversational intros ("Here is your ticket:"), promotional filler words (`seamlessly`, `robustly`, `comprehensively`, `game-changing`, `crucial`, `pivotal`), or redundant concluding summaries. Cut any paragraph that would still fit unchanged in someone else's document on the same topic.
 2. **Flat Structure**: Write prose paragraphs. Use a list only for things that are a list (scope items, checklists), and do not start bullets with bold lead-ins. Keep one layout per section: if a section mixes three or more structures (paragraphs, bullets, numbered lists, nested notes), turn the bullets back into paragraphs. Put a side note in its own sentence after the list, not in parentheses inside an item.
 3. **Short Paragraph Cap**: Keep paragraphs to 1-3 sentences maximum. Split long blocks into more paragraphs or code blocks.
 4. **Observable & Factual**: Describe system behavior using observable inputs, actors, and outcomes instead of vague adjectives (e.g., "Returns HTTP 400 when name is empty" instead of "Handles errors gracefully").
