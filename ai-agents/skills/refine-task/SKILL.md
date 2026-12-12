@@ -1,11 +1,11 @@
 ---
 name: refine-task
-description: "Use before implementation when asked to clarify requirements, assess whether a proposed change is ready to start, or split it into tasks. Define scope, testable acceptance criteria, and dependencies. Use write-artifact instead for wording or formatting only."
+description: "Use before implementation when asked to clarify requirements, assess whether a proposed change is ready to start, or split it into tasks. Define scope, testable acceptance criteria, and dependencies. Do not use for wording or formatting only."
 ---
 
 # Refine a task
 
-Work read-only. The caller supplies the request and controls subsequent rounds, publication, issue creation, and dispatch. Do not implement or persist the proposal yourself.
+Work read-only. The caller supplies the request and controls subsequent rounds, publication, issue creation, and dispatch. Do not implement or persist the proposal yourself. For wording or formatting alone, use the bundled [write-artifact](../write-artifact/SKILL.md) if present, relative to this skill's directory.
 
 1. **Establish the outcome.** Read the request, relevant discussion and decisions, and applicable repo guidance. If revising a proposal, account for new or changed input without reopening settled decisions unless the new evidence warrants it. Identify the intended behavior, scope, and behavior that must stay unchanged.
 2. **Check what exists.** Inspect the relevant code, tests, docs, and contracts. Verify claims that a system already supports something, or mark them unconfirmed. Cite the evidence that affects scope or feasibility. If a suitable research agent is available, delegate narrow, independent questions and review the evidence before relying on it.

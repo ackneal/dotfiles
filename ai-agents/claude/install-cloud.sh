@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -e
+set -eo pipefail
 
 usage() {
   printf 'Usage: bash %s REPO [--skill NAME ...] [--agent NAME ...]\n' "$0"
@@ -66,7 +66,9 @@ stage_component() {
         frontmatter && $0 == "name: " name { $0 = "name: peer-" name; renamed++ }
         { print }
         END { if (renamed != 1) exit 1 }
-      ' "$source/SKILL.md" > "$staged/SKILL.md" || fail "Expected name: $name in skill frontmatter"
+      ' "$source/SKILL.md" |
+        sed 's@](\.\./\([a-z0-9][a-z0-9-]*\)/SKILL\.md)@](../peer-\1/SKILL.md)@g' > "$staged/SKILL.md" ||
+        fail "Could not flatten skill: $name (expected name: $name in frontmatter)"
     fi
     components+=("$component")
   fi
