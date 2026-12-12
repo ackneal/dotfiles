@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -e
+
+usage() {
+  printf 'Usage: bash %s REPO [--skill NAME]... [--agent NAME]...\n' "$0"
+}
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+if [[ "${1:-}" == --help ]]; then
+  usage
+  exit 0
+fi
+if [[ $# -lt 3 ]]; then
+  usage >&2
+  exit 1
+fi
+
+plugin=$(CDPATH= cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+repo=$(CDPATH= cd -P -- "$1" && pwd -P)
+shift
+claude="$repo/.claude"
+staging=$(mktemp -d)
+pending=
+trap 'rm -rf -- "$staging"; if [[ -n "$pending" ]]; then rm -rf -- "$pending"; fi' EXIT
+components=()
+
+while [[ $# -gt 0 ]]; do
+  [[ $# -ge 2 ]] || fail "Missing name for: $1"
+  kind=$1
+  name=$2
+  [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail "Invalid component name: $name"
+
+  case "$kind" in
+    --skill)
+      component="skills/peer-$name"
+      [[ -d "$plugin/skills/$name" ]] || fail "Unknown skill: $name"
+      source=$(CDPATH= cd -P -- "$plugin/skills/$name" && pwd -P)
+      [[ -f "$source/SKILL.md" ]] || fail "Unknown skill: $name"
+      case "$source/" in
+        "$(dirname -- "$plugin")/"*) ;;
+        *) fail "Skill resolves outside the source tree: $name" ;;
+      esac
+      unsupported=$(find "$source" ! -type d ! -type f -print)
+      [[ -z $unsupported ]] || fail "Unsupported entries in skill $name: $unsupported"
+      ;;
+    --agent)
+      source="$plugin/agents/$name.md"
+      component="agents/$name.md"
+      [[ -f "$source" ]] || fail "Unknown agent: $name"
+      [[ ! -L "$plugin/agents" && ! -L "$source" ]] || fail "Agent source must be a regular file: $name"
+      ;;
+    *) fail "Unknown option: $kind" ;;
+  esac
+
+  staged="$staging/$component"
+  if [[ ! -e "$staged" ]]; then
+    mkdir -p -- "$(dirname -- "$staged")"
+    cp -R -- "$source" "$staged"
+    if [[ "$kind" == --skill ]]; then
+      awk -v name="$name" '
+        NR == 1 && $0 == "---" { frontmatter = 1 }
+        NR > 1 && $0 == "---" { frontmatter = 0 }
+        frontmatter && $0 == "name: " name { $0 = "name: peer-" name; renamed++ }
+        { print }
+        END { if (renamed != 1) exit 1 }
+      ' "$source/SKILL.md" > "$staged/SKILL.md" || fail "Expected name: $name in skill frontmatter"
+    fi
+    components+=("$component")
+  fi
+  shift 2
+done
+
+for component in "${components[@]}"; do
+  destination="$claude/$component"
+  parent=$(dirname -- "$destination")
+  for directory in "$claude" "$parent"; do
+    if [[ -L "$directory" || ( -e "$directory" && ! -d "$directory" ) ]]; then
+      fail "Cannot install into: $directory"
+    fi
+  done
+
+  if [[ -e "$destination" || -L "$destination" ]]; then
+    staged="$staging/$component"
+    if [[ -L "$destination" || ( -d "$staged" && ! -d "$destination" ) || ( -f "$staged" && ! -f "$destination" ) ]]; then
+      fail "Conflict: $destination (existing entry left unchanged)"
+    fi
+    if [[ -d "$destination" && -n $(find "$destination" -type l -print) ]]; then
+      fail "Conflict: $destination contains symlinks"
+    fi
+    diff -qr -- "$staged" "$destination" >/dev/null || fail "Conflict: $destination (existing entry left unchanged)"
+  fi
+done
+
+for component in "${components[@]}"; do
+  destination="$claude/$component"
+  if [[ ! -e "$destination" ]]; then
+    parent=$(dirname -- "$destination")
+    mkdir -p -- "$parent"
+    pending=$(mktemp -d "$parent/.peer-install.XXXXXX")
+    cp -R -- "$staging/$component" "$pending/component"
+    mv -- "$pending/component" "$destination"
+    rmdir -- "$pending"
+    pending=
+  fi
+  printf '%s\n' "$destination"
+done

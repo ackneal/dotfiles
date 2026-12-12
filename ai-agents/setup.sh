@@ -137,9 +137,18 @@ if command -v claude >/dev/null 2>&1; then
   CLAUDE_DIR="$HOME/.claude"
 
   echo -e "  ${BOLD}Claude Code${RESET}"
-  mkdir -p "$CLAUDE_DIR"
+  mkdir -p "$CLAUDE_DIR/skills"
   safe_link "$DOTFILES_DIR/AGENTS.md" "$CLAUDE_DIR/CLAUDE.md" "CLAUDE.md"
-  link_skills "$CLAUDE_DIR/skills"
+
+  PEER_LINK="$CLAUDE_DIR/skills/peer"
+  if [ -L "$PEER_LINK" ] && [ "$(readlink "$PEER_LINK")" = "$DOTFILES_DIR/claude" ]; then
+    echo -e "    ${GREEN}✓${RESET} plugin: peer"
+  elif [ -e "$PEER_LINK" ] || [ -L "$PEER_LINK" ]; then
+    echo -e "    ${RED}✖${RESET} plugin: peer ($PEER_LINK already exists)"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+  else
+    safe_link "$DOTFILES_DIR/claude" "$PEER_LINK" "plugin: peer"
+  fi
 else
   log_skip "Claude Code" "claude"
 fi

@@ -1,0 +1,22 @@
+# Peer
+
+## Local Claude Code
+
+Run `bash ~/.dotfiles/ai-agents/setup.sh` once, then start a new Claude Code session. Setup links the whole plugin at `~/.claude/skills/peer`, so you can run `claude` without passing `--plugin-dir`.
+
+The plugin loads the shared [`skills/`](../skills/) directory through a symlink. If packaging the plugin outside this checkout, follow the symlink and include the actual files. Remove any old standalone links to the same skills to avoid loading them twice.
+
+To override a model during shell installation, replace the `model:` value in the installed copy of `agents/<name>.md` with a Claude model alias or a full model ID. Write a literal value, not an environment variable placeholder. Older Claude Code versions can let `CLAUDE_CODE_SUBAGENT_MODEL` override agent settings. Leave it unset when relying on the installed `model:` values across versions.
+
+## Claude Cloud
+
+Call the standalone installer from your Cloud setup script. The Peer checkout must be available during setup. For a review-only session:
+
+```sh
+bash "$PEER_CHECKOUT/ai-agents/claude/install-cloud.sh" "$TARGET_REPO" \
+  --skill code-review --agent reviewer
+```
+
+Repeat `--skill` and `--agent` to select components independently. The installer copies only the selected files, follows the shared skills directory link within the source tree, and writes skills under `.claude/skills/peer-<name>/` (including references) and agents under `.claude/agents/`. It leaves identical copies in place and stops rather than overwriting different files. If a workflow delegates or invokes another skill, select those components too, or configure the caller to handle the handoff.
+
+Run setup before Claude loads its skills and agents. If setup cannot run that early, commit the generated files to the branch the Cloud session uses. Do not load both layouts in the same session.
