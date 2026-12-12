@@ -2,7 +2,8 @@
 set -e
 
 usage() {
-  printf 'Usage: bash %s REPO [--skill NAME]... [--agent NAME]...\n' "$0"
+  printf 'Usage: bash %s REPO [--skill NAME ...] [--agent NAME ...]\n' "$0"
+  printf 'With no selectors, install all skills and agents. Selectors can be repeated.\n'
 }
 
 fail() {
@@ -14,7 +15,7 @@ if [[ "${1:-}" == --help ]]; then
   usage
   exit 0
 fi
-if [[ $# -lt 3 ]]; then
+if [[ $# -eq 0 ]]; then
   usage >&2
   exit 1
 fi
@@ -28,10 +29,8 @@ pending=
 trap 'rm -rf -- "$staging"; if [[ -n "$pending" ]]; then rm -rf -- "$pending"; fi' EXIT
 components=()
 
-while [[ $# -gt 0 ]]; do
-  [[ $# -ge 2 ]] || fail "Missing name for: $1"
-  kind=$1
-  name=$2
+stage_component() {
+  local kind=$1 name=$2 component source unsupported staged
   [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail "Invalid component name: $name"
 
   case "$kind" in
@@ -71,8 +70,34 @@ while [[ $# -gt 0 ]]; do
     fi
     components+=("$component")
   fi
-  shift 2
-done
+}
+
+if [[ $# -eq 0 ]]; then
+  for skill in "$plugin"/skills/*; do
+    [[ -f "$skill/SKILL.md" ]] || continue
+    stage_component --skill "${skill##*/}"
+  done
+  for agent in "$plugin"/agents/*.md; do
+    [[ -f "$agent" ]] || continue
+    name=${agent##*/}
+    stage_component --agent "${name%.md}"
+  done
+  [[ ${#components[@]} -gt 0 ]] || fail 'No skills or agents found'
+else
+  while [[ $# -gt 0 ]]; do
+    kind=$1
+    case "$kind" in
+      --skill|--agent) ;;
+      *) fail "Unknown option: $kind" ;;
+    esac
+    shift
+    [[ $# -gt 0 && "$1" != -* ]] || fail "Missing name for: $kind"
+    while [[ $# -gt 0 && "$1" != -* ]]; do
+      stage_component "$kind" "$1"
+      shift
+    done
+  done
+fi
 
 for component in "${components[@]}"; do
   destination="$claude/$component"

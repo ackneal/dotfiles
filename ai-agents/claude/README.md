@@ -17,6 +17,6 @@ bash "$PEER_CHECKOUT/ai-agents/claude/install-cloud.sh" "$TARGET_REPO" \
   --skill code-review --agent reviewer
 ```
 
-Repeat `--skill` and `--agent` to select components independently. The installer copies only the selected files, follows the shared skills directory link within the source tree, and writes skills under `.claude/skills/peer-<name>/` (including references) and agents under `.claude/agents/`. It leaves identical copies in place and stops rather than overwriting different files. If a workflow delegates or invokes another skill, select those components too, or configure the caller to handle the handoff.
+Pass only the target repo path to install every skill and agent. To install a subset, list one or more names after `--skill` or `--agent`. You can also repeat either option. The installer copies the selected files, follows the shared skills directory link within the source tree, and writes skills under `.claude/skills/peer-<name>/` (including references) and agents under `.claude/agents/`. It leaves identical copies in place and stops rather than overwriting different files. If a workflow delegates or invokes another skill, select those components too, or configure the caller to handle the handoff.
 
 Run setup before Claude loads its skills and agents. If setup cannot run that early, commit the generated files to the branch the Cloud session uses. Do not load both layouts in the same session.
