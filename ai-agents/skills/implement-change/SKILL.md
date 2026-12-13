@@ -1,11 +1,11 @@
 ---
-name: develop
+name: implement-change
 description: "Implement a scoped change, bug fix, or small patch and verify that it meets the agreed acceptance criteria. Use for code or config edits, not for addressing existing review feedback (use address-review) or planning only."
 ---
 
-# Develop
+# Implement a change
 
-Mode: read-write. Follow the development steps in order. The caller supplies the assignment and controls publication and external workflow state. Do not pick up other work, publish a change, or update external workflow state.
+Mode: read-write. Follow the implementation steps in order. The caller supplies the assignment and controls publication and external workflow state. Do not pick up other work, publish a change, or update external workflow state.
 
 ## Process
 

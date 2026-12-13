@@ -11,7 +11,7 @@ Guidelines:
 
 Workflow skills (read the matching skill before acting when available):
 - `refine-task` (read-only): clarify requirements, assess readiness, or split proposed work. Do not invoke for wording or formatting alone.
-- `develop` (read-write): implement a scoped change, bug fix, or small patch, including verification and review handoff.
+- `implement-change` (read-write): implement a scoped change, bug fix, or small patch, including verification and review handoff.
 - `code-review` (read-only): review a diff, commit, branch comparison, or pull request.
 - `address-review` (read-write on fix authorization): investigate, fix, or respond to existing review feedback.
 - `write-artifact` (read-write when editing files): draft or revise PR descriptions, tickets, specs, ADRs, and reports.
@@ -19,6 +19,6 @@ Workflow skills (read the matching skill before acting when available):
 
 Stage boundaries:
 - Do not start review or implementation for an explanation or a request to plan only.
-- When moving from a read-only stage (such as `code-review`, `refine-task`, or investigation) into editing after a brief user approval (such as "fix it" or "好啊修正"), read `address-review` or `develop` before editing any files.
+- When moving from a read-only stage (such as `code-review`, `refine-task`, or investigation) into editing after a brief user approval (such as "fix it" or "好啊修正"), read `address-review` or `implement-change` before editing any files.
 
 When available, use the Gear `researcher` for delegated research, `reviewer` for review, and `worker` for implementation. For independent acceptance checks, start a fresh worker that did not implement the change. Assign checks only, with no write scope, and explicitly prohibit editing the candidate. Verification is blocked if no agent can run the required checks.
