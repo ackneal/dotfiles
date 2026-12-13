@@ -29,6 +29,17 @@ pending=
 trap 'rm -rf -- "$staging"; if [[ -n "$pending" ]]; then rm -rf -- "$pending"; fi' EXIT
 components=()
 
+rename_frontmatter() {
+  local name=$1 src=$2
+  awk -v name="$name" '
+    NR == 1 && $0 == "---" { frontmatter = 1 }
+    NR > 1 && $0 == "---" { frontmatter = 0 }
+    frontmatter && $0 == "name: " name { $0 = "name: peer-" name; renamed++ }
+    { print }
+    END { if (renamed != 1) exit 1 }
+  ' "$src"
+}
+
 stage_component() {
   local kind=$1 name=$2 component source unsupported staged
   [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail "Invalid component name: $name"
@@ -48,7 +59,7 @@ stage_component() {
       ;;
     --agent)
       source="$plugin/agents/$name.md"
-      component="agents/$name.md"
+      component="agents/peer-$name.md"
       [[ -f "$source" ]] || fail "Unknown agent: $name"
       [[ ! -L "$plugin/agents" && ! -L "$source" ]] || fail "Agent source must be a regular file: $name"
       ;;
@@ -58,17 +69,14 @@ stage_component() {
   staged="$staging/$component"
   if [[ ! -e "$staged" ]]; then
     mkdir -p -- "$(dirname -- "$staged")"
-    cp -R -- "$source" "$staged"
     if [[ "$kind" == --skill ]]; then
-      awk -v name="$name" '
-        NR == 1 && $0 == "---" { frontmatter = 1 }
-        NR > 1 && $0 == "---" { frontmatter = 0 }
-        frontmatter && $0 == "name: " name { $0 = "name: peer-" name; renamed++ }
-        { print }
-        END { if (renamed != 1) exit 1 }
-      ' "$source/SKILL.md" |
+      cp -R -- "$source" "$staged"
+      rename_frontmatter "$name" "$source/SKILL.md" |
         sed 's@](\.\./\([a-z0-9][a-z0-9-]*\)/SKILL\.md)@](../peer-\1/SKILL.md)@g' > "$staged/SKILL.md" ||
         fail "Could not flatten skill: $name (expected name: $name in frontmatter)"
+    elif [[ "$kind" == --agent ]]; then
+      rename_frontmatter "$name" "$source" > "$staged" ||
+        fail "Could not flatten agent: $name (expected name: $name in frontmatter)"
     fi
     components+=("$component")
   fi
