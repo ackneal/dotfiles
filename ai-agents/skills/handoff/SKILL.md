@@ -5,7 +5,7 @@ description: Creates a compact handoff from the current conversation so another 
 
 # Handoff
 
-Create a self-contained handoff for a fresh agent with no access to the current conversation.
+Mode: read-only. Create a self-contained handoff for a fresh agent with no access to the current conversation.
 
 ## Process
 
@@ -16,7 +16,7 @@ Create a self-contained handoff for a fresh agent with no access to the current 
 5. **Make continuation concrete.** State the next action and the evidence needed to consider the work complete.
 6. **Protect sensitive data.** Redact secrets, credentials, tokens, and unnecessary personal information.
 
-## Output
+## Output contract
 
 Output only the Markdown handoff. Do not create a session or write a file unless the caller explicitly requests it; commands and adapters control delivery.
 

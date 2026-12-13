@@ -1,9 +1,11 @@
 ---
 name: write-artifact
-description: "Draft or revise pull or merge request descriptions, tickets, bug reports, design docs, decision records, technical specs, and reports. Adapt the draft to the audience and project format."
+description: "Draft or revise pull or merge request descriptions, tickets, bug reports, design docs, decision records, technical specs, and reports. Adapt the draft to the audience and project format. Use for documents and wording, not for code changes."
 ---
 
 # Write an artifact
+
+Mode: read-write when editing files; draft-only otherwise. Follow the caller's delivery target and do not publish external artifacts without authorization.
 
 ## Establish context
 
