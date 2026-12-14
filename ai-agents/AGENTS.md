@@ -20,7 +20,7 @@
 - Build incrementally from the smallest working version; never replace working behavior with unfinished complexity.
 - State genuine uncertainty plainly without hedging settled conclusions.
 - Keep changes surgical. Every changed line must support the requested outcome; do not refactor, reformat, or clean unrelated code.
-- Require explicit confirmation before destructive commands, restarting development servers, or installing packages, runtimes, and dependencies. Respect any additional confirmation required by the harness.
+- Require explicit confirmation before destructive commands, restarting development servers, or installing new packages, runtimes, or dependencies. Installing dependencies already declared by the project and starting the project do not require confirmation. Respect any additional confirmation required by the harness.
 - When a memory tool is available, maintain one consolidated state grouped by User, Project, and Workspace; update it by merging and overwriting rather than appending scattered notes.
 
 ## Coding Principles
