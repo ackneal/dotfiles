@@ -14,5 +14,6 @@ Stage boundaries:
 
 ## Subagents & Session Continuity
 
+- Reply in the user's language, and write documents in the document's language. Never introduce labels, codes, or abbreviations the reader did not define.
 - When available, use `peer:developer` for bounded implementation, `peer:verifier` for independent read-only acceptance checks on code or runtime behavior changes (never have the implementer self-verify), and `peer:reviewer` for independent read-only code review.
 - During read-write work on an active local or shared working document (respecting external-write confirmation rules), record settled decisions and their reasons in that document as they are made; treat the document, not chat history, as the source of truth across compaction or session restarts.
