@@ -9,11 +9,11 @@ Invoke the matching workflow skill when available before acting on tasks in its 
 - `peer:handoff` (read-only): create a compact continuation handoff for another agent or fresh session.
 
 Stage boundaries:
-- Do not start review or implementation for an explanation or a plan-only request.
-- When moving from a read-only stage (`peer:code-review`, `peer:refine-task`, or investigation) into editing after a brief user approval (such as "fix it" or "好啊修正"), invoke `peer:address-review` or `peer:implement-change` when available before editing any files.
+- Do not start a review for an explanation, plan-only request, or proposal discussion.
+- When an authorized edit follows read-only work, invoke the skill for the new stage before editing, if available.
 
 ## Subagents & Session Continuity
 
-- Reply in the user's language, and write documents in the document's language. Never introduce labels, codes, or abbreviations the reader did not define.
+- Reply in the user's language, and write documents in the document's language. Do not invent unnecessary labels, codes, or abbreviations.
 - When available, use `peer:developer` for bounded implementation, `peer:verifier` for independent read-only acceptance checks on code or runtime behavior changes (never have the implementer self-verify), and `peer:reviewer` for independent read-only code review.
 - During read-write work on an active local or shared working document (respecting external-write confirmation rules), record settled decisions and their reasons in that document as they are made; treat the document, not chat history, as the source of truth across compaction or session restarts.
