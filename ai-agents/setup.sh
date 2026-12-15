@@ -138,7 +138,23 @@ if command -v claude >/dev/null 2>&1; then
 
   echo -e "  ${BOLD}Claude Code${RESET}"
   mkdir -p "$CLAUDE_DIR/skills"
-  safe_link "$DOTFILES_DIR/AGENTS.md" "$CLAUDE_DIR/CLAUDE.md" "CLAUDE.md"
+  if [ -d "$CLAUDE_DIR/CLAUDE.md" ]; then
+    echo -e "    ${RED}✖${RESET} CLAUDE.md ${RED}(Error: $CLAUDE_DIR/CLAUDE.md is a directory)${RESET}"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+  elif ! CLAUDE_MD_TMP=$(mktemp "$CLAUDE_DIR/.CLAUDE.md.XXXXXX" 2>&1); then
+    echo -e "    ${RED}✖${RESET} CLAUDE.md ${RED}(Error: $CLAUDE_MD_TMP)${RESET}"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+  elif ! CLAUDE_MD_ERR=$(bash "$DOTFILES_DIR/claude/render-claude-md.sh" 2>&1 > "$CLAUDE_MD_TMP"); then
+    rm -f "$CLAUDE_MD_TMP"
+    echo -e "    ${RED}✖${RESET} CLAUDE.md ${RED}(Error: $CLAUDE_MD_ERR)${RESET}"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+  elif ! CLAUDE_MD_ERR=$(mv -f "$CLAUDE_MD_TMP" "$CLAUDE_DIR/CLAUDE.md" 2>&1); then
+    rm -f "$CLAUDE_MD_TMP"
+    echo -e "    ${RED}✖${RESET} CLAUDE.md ${RED}(Error: $CLAUDE_MD_ERR)${RESET}"
+    TOTAL_ERRORS=$((TOTAL_ERRORS + 1))
+  else
+    echo -e "    ${GREEN}✓${RESET} CLAUDE.md (rendered from AGENTS.md + claude/CLAUDE-ADDENDUM.md)"
+  fi
 
   PEER_LINK="$CLAUDE_DIR/skills/peer"
   if [ -L "$PEER_LINK" ] && [ "$(readlink "$PEER_LINK")" = "$DOTFILES_DIR/claude" ]; then

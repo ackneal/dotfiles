@@ -2,7 +2,7 @@
 
 ## Local Claude Code
 
-Run `bash ~/.dotfiles/ai-agents/setup.sh` once, then start a new Claude Code session. Setup links the whole plugin at `~/.claude/skills/peer`, so you can run `claude` without passing `--plugin-dir`.
+Run `bash ~/.dotfiles/ai-agents/setup.sh` once, then start a new Claude Code session. Setup renders `~/.claude/CLAUDE.md` from the shared `AGENTS.md` plus `claude/CLAUDE-ADDENDUM.md`, and links the whole plugin at `~/.claude/skills/peer`, so you can run `claude` without passing `--plugin-dir`. Re-run `setup.sh` after editing `AGENTS.md` or `CLAUDE-ADDENDUM.md` to refresh `~/.claude/CLAUDE.md`.
 
 The plugin loads the shared [`skills/`](../skills/) directory through a symlink. If packaging the plugin outside this checkout, follow the symlink and include the actual files. Remove any old standalone links to the same skills to avoid loading them twice.
 
@@ -10,9 +10,11 @@ To override a model during shell installation, replace the `model:` value in the
 
 ## Claude Cloud
 
-Call the standalone installer from your Cloud setup script. The Peer checkout must be available during setup. For a review-only session:
+Call the standalone installer from your Cloud setup script. The Peer checkout must be available during setup. To install the global `CLAUDE.md` with flattened `peer-` references and a review-only session:
 
 ```sh
+mkdir -p "${HOME:-/root}/.claude"
+bash "$PEER_CHECKOUT/ai-agents/claude/render-claude-md.sh" --cloud > "${HOME:-/root}/.claude/CLAUDE.md"
 bash "$PEER_CHECKOUT/ai-agents/claude/install-cloud.sh" "$TARGET_REPO" \
   --skill code-review --agent reviewer
 ```
