@@ -4,6 +4,7 @@ set -eo pipefail
 usage() {
   printf 'Usage: bash %s REPO [--skill NAME ...] [--agent NAME ...]\n' "$0"
   printf 'With no selectors, install all skills and agents. Selectors can be repeated.\n'
+  printf 'Selecting implement-change also installs code-review for its structure checklist.\n'
 }
 
 fail() {
@@ -24,21 +25,13 @@ plugin=$(CDPATH= cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 repo=$(CDPATH= cd -P -- "$1" && pwd -P)
 shift
 claude="$repo/.claude"
-staging=$(mktemp -d)
+staging=$(mktemp -d "${TMPDIR:-/tmp}/peer-cloud.XXXXXXXX")
 pending=
 trap 'rm -rf -- "$staging"; if [[ -n "$pending" ]]; then rm -rf -- "$pending"; fi' EXIT
 components=()
 
-rename_frontmatter() {
-  local name=$1 src=$2
-  awk -v name="$name" '
-    NR == 1 && $0 == "---" { frontmatter = 1 }
-    NR > 1 && $0 == "---" { frontmatter = 0 }
-    frontmatter && $0 == "name: " name { $0 = "name: peer-" name; renamed++ }
-    { print }
-    END { if (renamed != 1) exit 1 }
-  ' "$src"
-}
+source "$plugin/install.sh"
+source "$plugin/../check-skill.sh"
 
 stage_component() {
   local kind=$1 name=$2 component source unsupported staged
@@ -54,6 +47,7 @@ stage_component() {
         "$(dirname -- "$plugin")/"*) ;;
         *) fail "Skill resolves outside the source tree: $name" ;;
       esac
+      check_skill "$source" "$name"
       unsupported=$(find "$source" ! -type d ! -type f -print)
       [[ -z $unsupported ]] || fail "Unsupported entries in skill $name: $unsupported"
       ;;
@@ -71,14 +65,17 @@ stage_component() {
     mkdir -p -- "$(dirname -- "$staged")"
     if [[ "$kind" == --skill ]]; then
       cp -R -- "$source" "$staged"
-      rename_frontmatter "$name" "$source/SKILL.md" |
-        sed 's@](\.\./\([a-z0-9][a-z0-9-]*\)/SKILL\.md)@](../peer-\1/SKILL.md)@g' > "$staged/SKILL.md" ||
+      render_skill "$name" "$source/SKILL.md" > "$staged/SKILL.md" ||
         fail "Could not flatten skill: $name (expected name: $name in frontmatter)"
     elif [[ "$kind" == --agent ]]; then
       rename_frontmatter "$name" "$source" > "$staged" ||
         fail "Could not flatten agent: $name (expected name: $name in frontmatter)"
     fi
     components+=("$component")
+
+    if [[ "$kind" == --skill && "$name" == implement-change ]]; then
+      stage_component --skill code-review
+    fi
   fi
 }
 

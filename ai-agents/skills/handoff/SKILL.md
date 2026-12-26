@@ -1,26 +1,37 @@
 ---
 name: handoff
-description: Creates a compact handoff from the current conversation so another agent or a fresh session can continue the work. Use when the user asks to hand off, transfer, continue in another session, let another agent take over, or summarize the work for whoever comes next.
+description: "Use to transfer work to another agent or fresh session, or to summarize the current conversation for whoever continues the task."
 ---
 
-# Handoff
+# Prepare a handoff
 
-Mode: read-only. Create a self-contained handoff for a fresh agent with no access to the current conversation.
+Mode: Read-only by default. Do not create a session or write a file unless explicitly requested. Leave delivery to the caller or adapter.
 
 ## Process
 
-1. **Set the focus.** If the user states what the next agent or session should do, make that the handoff objective. Otherwise infer the immediate objective from the current work.
-2. **Capture current state.** Separate completed work, remaining work, and blockers. Preserve important decisions, constraints, and user preferences that affect what happens next.
-3. **Ground every claim.** Include relevant paths, symbols, issue URLs, commits, commands, and results when known. Mark uncertainty explicitly; never present an assumption as verified fact.
-4. **Reference durable artifacts.** Point to existing specs, plans, ADRs, issues, commits, and diffs instead of copying their contents.
-5. **Make continuation concrete.** State the next action and the evidence needed to consider the work complete.
-6. **Protect sensitive data.** Redact secrets, credentials, tokens, and unnecessary personal information.
+### 1. Define the objective
 
-## Output contract
+Use the user's stated goal for the next agent. Otherwise infer the immediate objective from the current work. Assume the recipient cannot see this conversation.
 
-Output only the Markdown handoff. Do not create a session or write a file unless the caller explicitly requests it; commands and adapters control delivery.
+### 2. Capture the current state
 
-Keep it concise and include only relevant sections from this structure:
+- Separate completed work, remaining work and blockers.
+- Preserve decisions, constraints and user preferences that affect continuation.
+- Link to existing specs, plans, decision records, issues and diffs instead of copying their contents.
+
+### 3. Verify the context
+
+- Ground claims in relevant paths, symbols, issue URLs, commits, commands and observed results. Mark assumptions and uncertainty.
+- State which checks ran, what they proved and what remains unverified.
+- Redact secrets, credentials, tokens and unnecessary personal information.
+
+### 4. Specify the next action
+
+Give the next agent a concrete starting point and the evidence needed to confirm completion. Suggest only available skills that materially help that action.
+
+## Output
+
+Return only a compact Markdown handoff. Omit empty or irrelevant sections, prefaces, retrospectives and instructions the recipient can infer from the cited artifacts.
 
 ```markdown
 # Handoff
@@ -39,11 +50,3 @@ Keep it concise and include only relevant sections from this structure:
 
 ## Suggested skills
 ```
-
-- **Current state:** Distinguish completed, remaining, and blocked work.
-- **Relevant context:** Prefer precise references over copied content.
-- **Verification:** Record checks already run and their outcomes. Say what was not verified when that matters.
-- **Next action:** Give the next agent a specific starting point, not a broad recommendation.
-- **Suggested skills:** Name only available skills that materially help the next step. Omit the section when none apply; never invent skill names.
-
-Remove empty sections. Avoid conversational prefaces, retrospectives, repeated background, and instructions the next agent can derive directly from referenced artifacts.

@@ -1,23 +1,49 @@
 ---
 name: refine-task
-description: "Use before implementation when asked to clarify requirements, assess whether a proposed change is ready to start, or split it into tasks. Define scope, testable acceptance criteria, and dependencies. Do not use for wording or formatting only."
+description: "Use before implementation to clarify requirements, assess readiness or split proposed work into verifiable tasks. Use write-artifact for wording or formatting alone."
 ---
 
 # Refine a task
 
-Mode: read-only. The caller supplies the request and controls subsequent rounds, publication, issue creation, and dispatch. Do not implement or persist the proposal yourself. For wording or formatting alone, use the bundled [write-artifact](../write-artifact/SKILL.md) if present, relative to this skill's directory.
+Mode: Read-only. Return the proposal to the caller. Do not implement, save, publish, create issues or dispatch implementation work.
 
 ## Process
 
-1. **Establish the outcome.** Read the request, relevant discussion and decisions, and applicable repo guidance. If revising a proposal, account for new or changed input without reopening settled decisions unless the new evidence warrants it. Identify the intended behavior, scope, and behavior that must stay unchanged.
-2. **Check what exists.** Inspect the relevant code, tests, docs, contracts, and—when accessible—related tickets, existing projects, and other teams' in-flight work; code alone does not show ownership or parallel efforts. Verify claims that a system already supports something, or mark them unconfirmed. Cite the evidence that affects scope or feasibility. If a suitable research agent is available, delegate narrow, independent questions and review the evidence before relying on it.
-3. **Resolve material choices.** Use the available evidence first. Ask only when the answer would change the outcome, scope, or acceptance. Recommend a default when safe and state what it assumes. Distinguish questions that block work from details that can be settled later. If no answer is available for a blocker, report what decision or evidence is needed. Do not treat silence as agreement.
-4. **Shape and sequence the work.** When multiple services or repos are involved, account for every repo or service that produces or consumes the outcome, and split the work by service or repo by default. Keep the cross-system outcome and any joint verification or release requirements in the plan. Within each boundary, name and scope each item by the user- or caller-observable capability it delivers, never by code layer (DB, service, API, UI) or file structure. Keep tests, validation, and wiring inside the item whose behavior they verify; do not create standalone "add tests" or "create types/models" items. Split an item only when it bundles distinct capabilities, crosses a repo or deployment boundary, has separate rollout risk, or requires a standalone prerequisite below.
-   - Prefer thin vertical slices that deliver one verifiable end-to-end behavior; use contract-first slicing when parallel tracks need a shared interface, or risk-first slicing to retire the highest uncertainty early. Before finalizing, check every item: if it cannot be verified by an observable behavior on its own and only works after a later item lands, merge it back unless it is an explicit schema migration, shared contract for parallel tracks, or risk-first spike. When work must merge before it is user-ready or carries rollout risk, plan safe defaults, feature flags, and rollback-friendly steps upfront.
-   - For changes that cross a trust boundary or add protective controls (such as rate limits, CAPTCHA, extra auth, or validation), check the caller's next steps and what personal or sensitive data leaves the system and to whom. Every added control must state the specific threat it addresses; drop controls with no concrete threat.
-   - For persistent data changes, identify who owns the schema, who writes the data, and who reads it. Plan migrations separately from code that depends on them unless the project has an established way to deploy and verify them together. State when the schema and data must be ready, and check whether old and new versions can coexist during rollout.
-   - For each item, state the scope, acceptance criteria, and direct dependencies. Items that share a prerequisite do not depend on each other for that reason alone. Distinguish what must be ready to start implementation from what must be live to verify or release it. Mention likely code areas only when they explain sequencing, dependencies, or file overlap. Mark work as parallel only when the dependencies and shared changes allow it.
+### 1. Define the outcome
 
-## Output contract
+- Read the request, discussion, decisions and applicable repository guidance. Identify the intended behavior, scope, exclusions and behavior to preserve.
+- For revisions, incorporate new input without reopening settled decisions unless new evidence warrants it.
+- For wording or formatting alone, use the bundled [write-artifact](../write-artifact/SKILL.md) if available.
 
-Return the outcome, scope and exclusions, and the proposed work in build order. Give observable acceptance criteria and how to verify them, with concrete inputs and expected outcomes when known. Record material decisions and assumptions. Identify what can start and what is blocked, with the reason and next action. Mark an item ready to start only when its scope and verification plan are clear and its start prerequisites are met.
+### 2. Inspect existing work
+
+- Inspect relevant code, tests, documents and contracts. Check accessible tickets, existing projects and work in progress to establish ownership and avoid duplicate efforts.
+- If a research agent is available, delegate narrow, independent questions. Check the evidence before relying on the results.
+- Verify claims about existing capabilities or mark them unconfirmed. Cite evidence that affects scope or feasibility.
+
+### 3. Resolve decisions
+
+- Follow relevant product precedents within scope. Prefer the option that changes the least existing behavior. State assumptions and trade-offs.
+- Ask only when the answer affects the outcome, scope or acceptance. Recommend one safe default when possible. Separate blockers from choices that can wait.
+- If a blocker remains, name the decision or evidence needed. Do not treat silence as agreement. Before deferring requested work, explain the cost and wait for the owner's decision.
+
+### 4. Structure the work
+
+- Show the final flow, call path, responsibilities and unchanged behavior before listing items. Identify what this stage excludes.
+- Account for every producer and consumer. Split by service or repository by default. Preserve the cross-system outcome and joint verification and release requirements.
+- Within each boundary, group work by independently observable capability, not layer or file. Keep each decision's effects on existing features together. Include wiring, validation and tests with the behavior they support.
+- Unless directed otherwise, map one ticket to one change and one commit. Split only for distinct capabilities, deployment or repository boundaries, separate rollout risks or standalone prerequisites.
+- Reserve the shared foundation for work every later item needs unchanged. Keep independent items parallel even if they share a small amount of code. A common prerequisite does not make them depend on each other.
+- For a standalone foundation, schema migration, shared contract for parallel work or early investigation of a major risk, name the dependent work and how to verify the prerequisite now. Otherwise merge work without an independent outcome into its first use.
+
+### 5. Check readiness
+
+- Identify scope, observable acceptance criteria, verification and direct dependencies for each item. Separate prerequisites to start from those to verify or release. Mention code areas only to explain dependencies, sequencing or overlapping edits.
+- Before marking work parallel, check dependencies and shared edits. Mark an item ready only when scope and verification are clear and all start prerequisites are met.
+- If delivery timing is unclear and affects the plan, ask how the work ships. For early merges, separate deployments or rollout risks, specify safe defaults, compatibility and rollback. Add flags, staged rollout or release ordering only for a concrete risk or dependency.
+- For trust boundaries or new controls, identify the caller's next steps, sensitive data leaving the system and recipients. Tie each proposed control to a specific threat. Omit speculative controls.
+- For persistent data, identify the schema owner, readers, writers, readiness deadlines and coexistence of old and new versions. Plan migrations separately unless the project deploys and verifies them with the dependent code.
+
+## Output
+
+Return the complete current plan in build order after each revision. Include the overall outcome, flow, scope, exclusions, decisions and assumptions. For each item, give its dependencies, readiness, verification method and concrete inputs and expected results when known. For blocked work, state the reason and next action.

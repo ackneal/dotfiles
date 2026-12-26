@@ -1,3 +1,5 @@
 {
-  "name": "context"
+  "name": "context",
+  "version": "1.0.0",
+  "description": "Peer implementation, independent acceptance and code or document review."
 }

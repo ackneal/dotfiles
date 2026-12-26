@@ -1,72 +1,45 @@
-# Ticket & Technical Spec Writing
+# Ticket writing
 
-## Goal
+## Scope
 
-A ticket must clearly describe **what** needs to be done, **why**, and **how to verify completion**. The reader should not need to reverse-engineer intent from code suggestions.
+Describe the behavior to deliver, why it matters, the decisions that constrain it, and how to verify completion. Use the project's terms for work item types.
 
-## Ticket Hierarchy Guidance
+- **Epic.** State the business goal and problem. List child stories or tasks. Omit low-level API diffs and developer notes.
+- **Story.** Identify who needs the behavior, why they need it, and how to tell when it works.
+- **Task or subtask.** State the scoped outcome and acceptance criteria. Include contract examples or delivery constraints only when needed.
+- **Bug.** Describe the failure and how to verify the fix.
 
-Adapt the template to the type of work. Use the project's own terminology for work item types:
+## Format
 
-- Epic: High-level business goal, problem statement, and list of child Stories/Tasks. Skip low-level API diffs and Dev Notes.
-- Story: Describe who needs the behavior, why, and how to tell when it works.
-- Task / Subtask: State the scoped outcome and acceptance criteria. Add contract examples or implementation notes only when the work needs them.
-- Bug: Reproduction steps, Expected vs Actual behavior, Acceptance Criteria, and Root Cause Direction.
-
-## Fallback structure
-
-Use only the sections that the work needs.
+Write the title and body in the project's ticket language. Use one format across the set. Adapt the template to the work item type. If the project has no template, use only the sections needed from this fallback:
 
 ```markdown
-> ⚠️  [Optional Warning: breaking changes, backward compat, removals]
+> ⚠️  [Optional warning: breaking changes, backward compatibility risks, removals]
 
 ## Requirements
 ### Problem
 ### Goals (numbered list)
 
 ## Spec
-<!-- Content varies by ticket type: API diffs, Schema changes, or Bug reproduction -->
+<!-- API diffs, schema changes, or bug reproduction -->
 
-## Acceptance Criteria
+## Acceptance criteria
 - [ ] ...
 
-## Developer Notes
-- Direction in bullet points, file paths, or pseudo-code hints only
-- No full code implementations
+## Developer notes (optional)
+<!-- Delivery constraints -->
 ```
 
-## Section Guidelines
+- **Warning.** Include only for breaking changes, backward compatibility risks, or removals. State whether the change breaks compatibility. List additions, retained behavior, and planned removals.
+- **Problem.** Explain current limitations in two or three sentences. Use familiar domain terms.
+- **Goals.** Number the concrete, observable outcomes. When the plan changes, rewrite the goals and spec to match the new target.
+- **Spec.** Match the content to the change.
+  - For API changes, show the relevant request or response shape. Use a diff to compare old and new contracts.
+  - For backend or schema changes, describe changes to data flow, new fields or tables, and how existing data maps to the new shape.
+  - For bugs, give reproduction steps and compare expected and actual behavior. Include any known clues to the root cause.
+- **Acceptance criteria.** Define observable pass or fail outcomes. Cover relevant success, error, boundary, and compatibility cases. Mark unresolved criteria as open instead of inventing requirements.
 
-### ⚠️ Warning Block (Optional)
-Include ONLY if there are breaking changes, backward compatibility risks, or removals. Omit if not applicable.
-- State: Is it breaking? What's added? What's kept? What will be removed?
+## Constraints
 
-### Requirements
-Problem: One paragraph explaining current limitations in natural domain language. Do not leak codebase internal file/class names into Requirements.
-
-Goals: Numbered list of concrete observable outcomes of this change, NOT implementation steps. When the plan changes, rewrite the Goals and Spec to the new target.
-
-### Spec (by Ticket Type)
-
-For API changes, show the relevant request or response shape. Use a diff when comparing old and new contracts.
-
-For backend or schema changes, describe data flow changes, new fields/tables, and how existing data maps to the new shape.
-
-For bug fixes, document reproduction steps, expected behavior, actual behavior, and root cause direction if known.
-
-### Acceptance Criteria
-Use observable pass/fail outcomes. Cover relevant success, error, boundary, and compatibility cases. Mark any unresolved criterion as open instead of inventing a requirement.
-
-### Developer Notes
-Direction, relevant file paths, and pseudo-code hints only.
-
-## Anti-Patterns
-
-- ❌ Pasting full file paths and complete code snippets in Requirements
-- ❌ Writing Acceptance Criteria as implementation tasks
-- ❌ Hiding breaking changes or missing backward compatibility notes
-- ❌ Writing complete code implementations in Developer Notes
-- ❌ Mixing "what" (Requirements) and "how" (Developer Notes) in the same section
-- ❌ Leaving relevant edge cases unspecified
-- ❌ Leaking internal class or variable names into user Requirements
-- ❌ Narrating draft history instead of stating the current target and any migration or compatibility requirement
+- Keep implementation details out of every section. Omit file paths, code snippets, pseudocode, and implementation steps. Do not name internal classes, functions, or variables.
+- Keep delivery constraints separate from requirements. Use developer notes for compatibility, environment, migration, or rollout limits.
