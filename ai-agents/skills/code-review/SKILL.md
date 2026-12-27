@@ -18,14 +18,15 @@ Mode: Read-only. Review only the assigned target. Never edit the change. Leave e
 ### 2. Investigate behavior
 
 - Group the diff by affected behavior. Check scope, regressions and high-impact boundaries, including shared contracts, even when no defect stands out.
-- Review straightforward paths directly. When reviewers are available, delegate independent investigations in parallel. Keep coupled callers and contracts together.
-- Supply a neutral question, the goal, expected behavior, applicable constraints and access to relevant files at both snapshots. If a reviewer cannot access the correct versions, investigate directly and report remaining gaps.
+- Review straightforward paths directly. Delegate independent investigations in parallel when possible. Keep coupled callers and contracts together.
+- Before delegating, confirm the reviewer can read the exact diff and relevant files from both snapshots. If needed, supply versioned excerpts or temporary copies outside the working tree. Remove temporary copies after review.
+- Give the reviewer a neutral question, goal, expected behavior and constraints. If access still fails, investigate directly and disclose gaps in independent coverage.
 - Keep test execution in the main session.
 
 ### 3. Check structure
 
 - For code or test changes, apply the relevant [structure check](references/structure-check.md) criteria.
-- If production code was added, moved or restructured, assign a fresh reviewer the whole diff. Supply the checklist, goal, contracts, agreed prerequisites and repository snapshots, not the author's reasoning.
+- If production code was added, moved or restructured, assign a fresh reviewer the whole diff. Supply the checklist, goal, contracts, agreed prerequisites and access to both snapshots, not the author's reasoning.
 - If no fresh reviewer is available, check directly and disclose that the review was not independent.
 
 ### 4. Evaluate findings

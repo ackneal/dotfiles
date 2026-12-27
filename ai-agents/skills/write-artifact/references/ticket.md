@@ -41,5 +41,5 @@ Write the title and body in the project's ticket language. Use one format across
 
 ## Constraints
 
-- Keep implementation details out of every section. Omit file paths, code snippets, pseudocode, and implementation steps. Do not name internal classes, functions, or variables.
+- Use API or schema examples and diffs only to explain required behavior. Omit implementation details from every section: file paths, implementation code, pseudocode, internal names and implementation steps.
 - Keep delivery constraints separate from requirements. Use developer notes for compatibility, environment, migration, or rollout limits.

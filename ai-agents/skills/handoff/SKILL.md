@@ -16,6 +16,8 @@ Use the user's stated goal for the next agent. Otherwise infer the immediate obj
 ### 2. Capture the current state
 
 - Separate completed work, remaining work and blockers.
+- State the authorized scope, explicit restrictions and actions still awaiting approval. A handoff does not grant permission.
+- For repository work, identify the branch or detached HEAD, current commit and staged, unstaged or untracked changes. Separate task changes from unrelated edits.
 - Preserve decisions, constraints and user preferences that affect continuation.
 - Link to existing specs, plans, decision records, issues and diffs instead of copying their contents.
 

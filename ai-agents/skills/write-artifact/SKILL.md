@@ -30,9 +30,10 @@ Skip this stage unless creating a page or restructuring one. Show the **Outline*
 
 ### 4. Check delivery
 
-- For a new document, a restructure or any changed decision, have a fresh agent unfamiliar with the conversation apply all **Criteria** to the draft and available linked sources. Supply the checklist and evidence, not the author's rationale.
+- Require independent review for new substantive documents (including PR descriptions), restructures and any change to a decision, commitment or contract, even in a brief message.
+- Otherwise, check the affected criteria yourself for routine messages, translations, wording changes and other small edits.
+- For independent review, have a fresh agent unfamiliar with the conversation apply all **Criteria** to the draft and available linked sources. Supply the checklist and evidence, not the author's rationale.
 - If the reviewer cannot open a link, provide permitted excerpts with source locations or report the gap. If no fresh agent is available, audit from scratch against the outline or existing structure and disclose that the check was not independent.
-- For other small edits, check only the affected criteria yourself.
 
 Correct confirmed issues within scope before delivery.
 
