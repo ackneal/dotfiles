@@ -307,6 +307,20 @@ bash "$src/claude/install-cloud.sh" "$project" --skill implement-change > "$sand
 grep -Fq '../peer-code-review/references/structure-check.md' "$project/.claude/skills/peer-implement-change/SKILL.md"
 echo 'PASS Claude preview and selective Cloud skill dependency'
 
+# Descriptions route to the flattened skill, not a built-in with the same name.
+bash "$src/claude/install-cloud.sh" "$project" --skill address-review handoff refine-task write-artifact > "$sandbox/output"
+cloud=$project/.claude/skills
+grep -Fq 'Use peer-code-review for' "$cloud/peer-address-review/SKILL.md"
+grep -Fq 'Use peer-address-review to' "$cloud/peer-code-review/SKILL.md"
+grep -Fq 'Use peer-address-review for existing feedback and peer-refine-task for' "$cloud/peer-implement-change/SKILL.md"
+grep -Fq 'Use peer-write-artifact for' "$cloud/peer-refine-task/SKILL.md"
+grep -Fq 'Use peer-refine-task for' "$cloud/peer-write-artifact/SKILL.md"
+grep -Fq '[peer-implement-change](../peer-implement-change/SKILL.md)' "$cloud/peer-address-review/SKILL.md"
+grep -Fq '[peer-code-review](../peer-code-review/SKILL.md)' "$cloud/peer-implement-change/SKILL.md"
+grep -Fq '[peer-write-artifact](../peer-write-artifact/SKILL.md)' "$cloud/peer-refine-task/SKILL.md"
+sed 's/^name: handoff$/name: peer-handoff/' "$src/skills/handoff/SKILL.md" | cmp - "$cloud/peer-handoff/SKILL.md"
+echo 'PASS Claude Cloud skill descriptions, link labels and handoff prose'
+
 if [[ ${1:-} == --skip-claude-writes ]]; then
   echo 'SKIP Claude agent directory writes'
   exit 0

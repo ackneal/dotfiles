@@ -11,8 +11,15 @@ rename_frontmatter() {
 }
 
 render_skill() {
+  # Qualify routing hints and labels that name their target, not ordinary prose.
   rename_frontmatter "$1" "$2" |
-    sed 's@](\.\./\([a-z0-9][a-z0-9-]*\)/\([^)]*\.md\))@](../peer-\1/\2)@g'
+    sed -E '1,/^---$/ {
+      /^description: /s/(Use|and) (address-review|code-review|implement-change|refine-task|write-artifact) (for|to) /\1 peer-\2 \3 /g
+    }' |
+    sed '
+      s@\[\([a-z0-9][a-z0-9-]*\)\](\.\./\1/SKILL\.md)@[peer-\1](../\1/SKILL.md)@g
+      s@](\.\./\([a-z0-9][a-z0-9-]*\)/\([^)]*\.md\))@](../peer-\1/\2)@g
+    '
 }
 
 plan_install() {
