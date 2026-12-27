@@ -23,7 +23,7 @@ Mode: Read-only unless the caller authorizes fixes. Require separate permission 
 ### 3. Apply authorized fixes
 
 - Before editing, follow **Check structure** in the bundled [implement-change](../implement-change/SKILL.md), including map updates. If the skill is missing, stop and report the blocker. Do not substitute a skill by name.
-- Apply agreed fixes together. Do not ask again for small, authorized fixes in scope.
+- Follow **Implement and integrate** in the same skill to apply agreed fixes together. Do not ask again for small, authorized fixes in scope.
 - For stacked changes, fix the earliest change that introduced the issue and propagate forward within scope. If already approved, warn that a push may invalidate approval and confirm before pushing.
 
 ### 4. Verify fixes
