@@ -15,7 +15,7 @@ Preserve unrelated settings and leave the attached repository unchanged.
 If you can't save the setup script, return a paste-ready Bash block.
 ```
 
-If Agy Cloud syncs only the shared instructions to `GEMINI.md`, follow the [sync instructions](INSTALL.md#preview-and-install) first. The renderer prints the complete rules, not a setup script.
+Agy Cloud setup can [replace a verified platform copy](#updates-and-conflicts) of `GEMINI.md` with the full Peer rules. It warns before replacement.
 
 ### Verify in a new Cloud conversation
 
@@ -95,11 +95,15 @@ Both platforms use the same skills but keep separate native profiles. The main s
 
 For new Agy installs, Peer renders `GEMINI.md` from `AGENTS.md`, a blank line and `agy/GEMINI-ADDENDUM.md`. If a local or project `context` plugin already supplies the delegation rules, Peer keeps them there and uses only the shared instructions in `GEMINI.md`.
 
-Agy local user and project installs use the `context` plugin. Project installs copy it even in local mode because Agy ignores workspace manifests linked outside the project. Rerun setup after changing copied profiles. An existing local plugin link exposes the checkout's skills and MCP settings. Agy Cloud setup copies the skills and profiles without installing the plugin or MCP settings. Check the available skills and subagents in a fresh Cloud conversation, not the local plugin list.
+Agy local user and project installs use the `context` plugin. Project installs copy it even in local mode because Agy ignores workspace manifests linked outside the project. Rerun setup after changing copied profiles. An existing local plugin link exposes the checkout's skills and MCP settings. Agy Cloud setup copies the skills and profiles without installing the plugin or MCP settings. Only the remote user layout maps `read_file`, `edit_file` and `write_file` to `view_file`, `replace_file_content` and `write_to_file` in profile tool lists. Check the installed subagents in a fresh Cloud conversation. Discovery alone does not confirm that they can call these tools.
 
 ## Updates and conflicts
 
-Rerun the same command from the desired revision. Peer checks every requested target before installing. It skips matching copies without taking ownership of unmanaged files. `.peer-manifest` records hashes of installed copies in each user config root or the project root. Keep it with the installation. Peer only replaces a differing file when its current contents still match the record. It does not remove obsolete files or replace conflicting links.
+Rerun the same command from the desired revision. Peer checks every requested target before installing. It skips matching copies without taking ownership of unmanaged files. `.peer-manifest` records hashes of installed copies in each user config root or the project root. Keep it with the installation. Peer normally replaces a differing file only when its contents still match that record. It does not remove obsolete files or replace conflicting links.
+
+**Agy remote user layout (including Agy Cloud):** If the platform restores `GEMINI.md` before setup, Peer can also verify the file against `.skills-sync-manifest.json` in the same directory. The full SHA-256 must match the current file. Peer recognizes a `GEMINI.md` key at the top level or under `files`, with a digest string or a single `hash` or `sha256` field. This check needs Python 3. Missing or ambiguous evidence leaves the conflict in place.
+
+Preview and installation warn about the replacement. Setup writes the complete Peer rules and updates `.peer-manifest`, not the platform's sync record. `--check` still fails on different content. `--mode local` and `--project` never use this exception.
 
 On conflict, inspect the reported path and reconcile it yourself. This includes old generated `CLAUDE.md` files without an ownership record. No force option is provided. Setup stages copies before publishing; an interrupted installation is not a transaction. Run `--check` after any failure.
 

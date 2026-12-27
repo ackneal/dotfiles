@@ -49,7 +49,7 @@ grep -Fxq 'tools: [read_file, run_command, manage_task]' "$src/agy/agents/verifi
 grep -Fxq 'tools: Read, Grep, Glob' "$src/claude/agents/reviewer.md"
 grep -Fxq 'tools: Read, Grep, Glob, Bash' "$src/claude/agents/verifier.md"
 
-# Cloud sync must supply the complete file. Never append to or claim a synced file.
+# Without sync evidence, protect differing rules and do not claim an identical copy.
 export HOME="$sandbox/agy synced"
 args=(--mode remote --target agy)
 mkdir -p "$HOME/.gemini"
@@ -68,7 +68,86 @@ setup "${args[@]}" --check
 cmp "$sandbox/rendered.md" "$gemini"
 [[ ! -e $HOME/.gemini/AGENTS.md && ! -e $HOME/.gemini/.peer-manifest ]]
 [[ -s $HOME/.agents/skills/handoff/SKILL.md && -s $HOME/.agents/agents/developer.md ]]
-echo 'PASS Agy Cloud accepts only complete synced instructions without claiming them'
+echo 'PASS Agy Cloud protects unmanaged instructions'
+
+# Only the flat Cloud layout translates file tools. Keep the prompt and other grants intact.
+cloud_roles=$HOME/.agents/agents
+grep -Fxq 'tools: [view_file]' "$cloud_roles/reviewer.md"
+grep -Fxq 'tools: [view_file, run_command, manage_task]' "$cloud_roles/verifier.md"
+grep -Fxq 'tools: [view_file, replace_file_content, write_to_file, run_command, manage_task]' "$cloud_roles/developer.md"
+for role in developer verifier reviewer; do
+  sed '/^tools: /d' "$src/agy/agents/$role.md" > "$sandbox/expected"
+  sed '/^tools: /d' "$cloud_roles/$role.md" | cmp - "$sandbox/expected"
+done
+echo 'PASS Agy Cloud translates only profile tool lists'
+
+# Simulate platform sync before the first install and again after a managed install.
+export HOME="$sandbox/agy cache"
+mkdir -p "$HOME/.gemini"
+gemini=$HOME/.gemini/GEMINI.md
+sync_file=$HOME/.gemini/.skills-sync-manifest.json
+cp "$src/AGENTS.md" "$gemini"
+if command -v sha256sum >/dev/null; then
+  cache_hash=$(sha256sum < "$gemini" | cut -d ' ' -f 1)
+else
+  cache_hash=$(shasum -a 256 < "$gemini" | cut -d ' ' -f 1)
+fi
+printf '{"GEMINI.md":"%s"}\n' "$cache_hash" > "$sandbox/sync.json"
+ln -s "$sandbox/sync.json" "$sync_file"
+reject "Conflict: $gemini" "${args[@]}"
+rm "$sync_file"
+while IFS= read -r invalid; do
+  printf '%s\n' "$invalid" > "$sync_file"
+  reject "Conflict: $gemini" "${args[@]}"
+done <<EOF
+{
+{"other/GEMINI.md":"$cache_hash"}
+{"GEMINI.md":"$cache_hash","bad":NaN}
+{"GEMINI.md":"$cache_hash","GEMINI.md":"$cache_hash"}
+{"GEMINI.md":"$cache_hash","files":{"GEMINI.md":"$cache_hash"}}
+{"GEMINI.md":{"sha256":"$cache_hash","hash":"different"}}
+EOF
+cp "$sandbox/sync.json" "$sync_file"
+reject "Conflict: $gemini" --target agy --mode local
+reject "Conflict: $gemini" "${args[@]}" --project "$HOME/.gemini"
+reject 'out of date' "${args[@]}" --check
+setup "${args[@]}" --dry-run 2> "$sandbox/warning"
+grep -Fq "Warning: replacing platform-synced $gemini" "$sandbox/warning"
+cmp "$src/AGENTS.md" "$gemini"
+[[ ! -e $HOME/.agents && ! -e $HOME/.gemini/.peer-manifest ]]
+while IFS= read -r record; do
+  printf '%s\n' "$record" > "$sandbox/sync.json"
+  cp "$sandbox/sync.json" "$sync_file"
+  cp "$src/AGENTS.md" "$gemini"
+  setup "${args[@]}" 2> "$sandbox/warning"
+  grep -Fq "Warning: replacing platform-synced $gemini" "$sandbox/warning"
+  cmp "$sandbox/rendered.md" "$gemini"
+  cmp "$sandbox/sync.json" "$sync_file"
+  setup "${args[@]}" --check
+  [[ -f $HOME/.agents/skills/handoff/SKILL.md && -f $HOME/.agents/agents/reviewer.md ]]
+  [[ $(grep -c ' GEMINI.md$' "$HOME/.gemini/.peer-manifest") == 1 ]]
+done <<EOF
+{"GEMINI.md":"$cache_hash"}
+{"files":{"GEMINI.md":{"hash":"$cache_hash"}}}
+{"GEMINI.md":{"sha256":"$cache_hash"}}
+EOF
+
+# Change only the sync record after preflight. No cached file may be replaced.
+cp "$src/AGENTS.md" "$gemini"
+mkdir "$sandbox/sync-race"
+cat > "$sandbox/sync-race/mktemp" <<'EOF'
+#!/bin/sh
+case "$1" in */.gemini/.peer.*) printf '{}\n' > "$HOME/.gemini/.skills-sync-manifest.json";; esac
+exec /usr/bin/mktemp "$@"
+EOF
+chmod +x "$sandbox/sync-race/mktemp"
+PATH=$sandbox/sync-race:$PATH reject 'Sync record changed during setup' "${args[@]}"
+cmp "$src/AGENTS.md" "$gemini"
+cp "$sandbox/sync.json" "$sync_file"
+printf 'manual\n' >> "$gemini"
+reject "Conflict: $gemini" "${args[@]}"
+grep -Fxq manual "$gemini"
+echo 'PASS Agy Cloud replaces verified caches without changing the sync record'
 
 # Test both layouts without relying on an installed CLI or real configuration.
 for mode in local remote; do
@@ -116,7 +195,7 @@ for mode in local remote; do
     [[ ! -e $HOME/.gemini/antigravity-cli && ! -e $HOME/.config/opencode/opencode.json ]]
     [[ ! -e $HOME/.gemini/config && ! -e $agy_config/plugins && ! -e $agy_config/rules ]]
     for role in developer verifier reviewer; do
-      cmp "$src/agy/agents/$role.md" "$agy_config/agents/$role.md"
+      cmp "$cloud_roles/$role.md" "$agy_config/agents/$role.md"
     done
   fi
   cmp "$sandbox/rendered.md" "$HOME/.gemini/GEMINI.md"
@@ -172,7 +251,7 @@ export HOME="$sandbox/shared root"
 GEMINI_HOME="$HOME/.agents/" setup "${args[@]}"
 printf '\nUpdated profile.\n' >> "$src/agy/agents/reviewer.md"
 GEMINI_HOME="$HOME/.agents/." setup "${args[@]}"
-cmp "$src/agy/agents/reviewer.md" "$HOME/.agents/agents/reviewer.md"
+{ cat "$cloud_roles/reviewer.md"; printf '\nUpdated profile.\n'; } | cmp - "$HOME/.agents/agents/reviewer.md"
 GEMINI_HOME="$HOME/.agents" setup "${args[@]}" --check
 cp "$repo/agy/agents/reviewer.md" "$src/agy/agents/reviewer.md"
 echo 'PASS Agy Cloud roots, conflicts and unrelated skills'

@@ -39,15 +39,7 @@ bash "${PEER_DIR:?}/setup.sh" "${args[@]}" --dry-run
 
 Check the destination paths. Stop on a conflict, a nonzero exit or an unexpected scope. Do not delete, rename or overwrite existing configuration to make setup succeed. For verification only, skip the write and run `--check`.
 
-**Agy Cloud:** If the platform syncs only the shared `AGENTS.md` content to `GEMINI.md`, stop. Return the complete rendered `GEMINI.md` or this command to print it from the same revision:
-
-```bash
-bash "$PEER_DIR/agy/render-gemini-md.sh"
-```
-
-Ask the platform owner to configure Agy Cloud to sync the rendered output as `GEMINI.md` instead of syncing the shared `ai-agents/AGENTS.md` directly. Never edit the shared base, the synced destination, symlinks or ownership records. Do not install a separate global `AGENTS.md`.
-
-If Agy cannot use a separate sync source, report setup as blocked. Otherwise wait for sync and rerun the preview at the same revision. Peer skips an identical unmanaged file.
+**Agy remote user installs** (`--mode remote` without `--project`, including Agy Cloud): A warning about replacing a platform-synced `GEMINI.md` is not a conflict. On a successful preview, proceed with setup. It rechecks the [sync record](README.md#updates-and-conflicts) before replacing the file. Report the warning. If verification of the sync record fails, stop on the conflict. Do not edit the rules, links or manifests manually or add a second global `AGENTS.md`.
 
 After a successful preview, install:
 
@@ -62,4 +54,5 @@ bash "$PEER_DIR/setup.sh" "${args[@]}" --check
 ```
 
 - Report the source revision when known, target, mode, scope, changed files or conflicts, and check result. Do not change project trust, publish files or commit the installation.
+- For Agy Cloud, report profile discovery separately from successful tool calls by the installed Markdown subagents. Main-session tools and dynamically defined agents do not prove profile compatibility.
 - Distinguish files installed from features loaded. Confirm discovery of all six skills in a fresh session when possible. For Claude and Agy Cloud, use the [fresh conversation prompt](README.md#verify-in-a-new-cloud-conversation). For other Claude and Agy installations, check the developer, verifier and reviewer roles in the selected scope. Otherwise state that activation remains unverified. Do not claim independent acceptance without an independent verifier.

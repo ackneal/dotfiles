@@ -1,3 +1,54 @@
+agy_synced_rules() {
+  local manifest=${1%/*}/.skills-sync-manifest.json
+  [[ -f $manifest && ! -L $manifest ]] || return 1
+  command -v python3 >/dev/null || return 1
+  # Only an unambiguous entry for this exact file can authorize replacement.
+  python3 -I -S - "$manifest" "$2" <<'PY'
+import json
+import sys
+
+
+def unique_keys(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('duplicate key')
+    return result
+
+
+def reject_constant(value):
+    raise ValueError(value)
+
+
+try:
+    with open(sys.argv[1], encoding='utf-8') as stream:
+        manifest = json.load(stream, object_pairs_hook=unique_keys, parse_constant=reject_constant)
+except (OSError, ValueError, RecursionError):
+    sys.exit(1)
+
+if not isinstance(manifest, dict) or ('files' in manifest and 'GEMINI.md' in manifest):
+    sys.exit(1)
+files = manifest.get('files', manifest)
+if not isinstance(files, dict):
+    sys.exit(1)
+entry = files.get('GEMINI.md')
+if isinstance(entry, dict):
+    digests = [entry[key] for key in ('sha256', 'hash') if key in entry]
+    sys.exit(0 if digests == [sys.argv[2]] else 1)
+sys.exit(0 if entry == sys.argv[2] else 1)
+PY
+}
+
+render_agy_cloud_role() {
+  [[ -f $1 && ! -L $1 ]] || fail "Invalid source: $1"
+  sed -E '1,/^---$/ {
+    /^tools: / {
+      s/(\[|, )read_file(,|\])/\1view_file\2/
+      s/(\[|, )edit_file(,|\])/\1replace_file_content\2/
+      s/(\[|, )write_file(,|\])/\1write_to_file\2/
+    }
+  }' "$1"
+}
+
 plan_install() {
   root=${project:-${GEMINI_HOME:-$HOME/.gemini}}
   local file roles=(agents/developer.md agents/verifier.md agents/reviewer.md)
@@ -21,16 +72,17 @@ plan_install() {
     fi
   else
     bash "$peer/agy/render-gemini-md.sh" > "$stage/GEMINI.md"
+    if [[ $mode == remote && -z $project ]]; then
+      add_file "$stage/GEMINI.md" "$root/GEMINI.md" copy agy_synced_rules
+      root=$HOME/.agents
+      add_skills "$root/skills"
+      for file in "${roles[@]}"; do
+        render_agy_cloud_role "$peer/agy/$file" > "$stage/agy-${file##*/}"
+        add_file "$stage/agy-${file##*/}" "$root/$file"
+      done
+      return
+    fi
     add_file "$stage/GEMINI.md" "$root/GEMINI.md" copy
-  fi
-
-  if [[ $mode == remote && -z $project ]]; then
-    root=$HOME/.agents
-    add_skills "$root/skills"
-    for file in "${roles[@]}"; do
-      add_file "$peer/agy/$file" "$root/$file"
-    done
-    return
   fi
 
   local files=("${roles[@]}" plugin.json)

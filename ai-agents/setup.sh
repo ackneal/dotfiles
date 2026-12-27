@@ -82,14 +82,15 @@ sources=()
 destinations=()
 kinds=()
 roots=()
+sync_checks=()
 add_file() {
-  local src=$1 dst=$2 kind=${3:-$mode} i
+  local src=$1 dst=$2 kind=${3:-$mode} sync_check=${4:-} i
   [[ ! -L $src && ( -f $src || ( $kind == local && -d $src ) ) ]] || fail "Invalid source: $src"
   [[ $root == /* && $root != / && $root != */../* && $root != */.. && $dst == "$root/"* ]] || fail "Invalid installation root: $root"
 
   for i in "${!destinations[@]}"; do
     if [[ ${destinations[i]} == "$dst" ]]; then
-      [[ ${sources[i]} == "$src" && ${kinds[i]} == "$kind" ]] || fail "Conflicting targets: $dst"
+      [[ ${sources[i]} == "$src" && ${kinds[i]} == "$kind" && ${sync_checks[i]} == "$sync_check" ]] || fail "Conflicting targets: $dst"
       return
     fi
   done
@@ -97,6 +98,7 @@ add_file() {
   destinations+=("$dst")
   kinds+=("$kind")
   roots+=("$root")
+  sync_checks+=("$sync_check")
 }
 
 skills=(address-review code-review handoff implement-change refine-task write-artifact)
@@ -129,7 +131,7 @@ for target in "${targets[@]}"; do
   plan_install
 done
 
-# Only update copies whose current bytes match the last installation record.
+# Compare current bytes with a trusted installation or platform sync record.
 digest() {
   if command -v sha256sum >/dev/null 2>&1; then
     sha256sum < "$1" | cut -d ' ' -f 1
@@ -149,7 +151,7 @@ check_parents() {
 records=()
 previous=()
 record_copy() {
-  local manifest=$root/.peer-manifest key=${dst#"$root/"} index=0 old hash
+  local manifest=$root/.peer-manifest key=${dst#"$root/"} index=0 old hash current
   # Different configuration roots can name the same directory before it exists.
   while [[ $manifest == *//* || $manifest == */./* ]]; do
     manifest=${manifest//\/\//\/}
@@ -173,8 +175,17 @@ record_copy() {
 
   old=$(awk -v key="$key" 'substr($0, 66) == key {print $1}' "$draft")
   if [[ -e $dst ]]; then
-    [[ -n $old && $(digest "$dst") == "$old" ]] || fail "Conflict: $dst (unmanaged or edited)"
-    previous[i]=$old
+    current=$(digest "$dst")
+    if [[ -n $old && $current == "$old" ]]; then
+      sync_checks[i]=
+    elif [[ -n ${sync_checks[i]} ]] && "${sync_checks[i]}" "$dst" "$current"; then
+      if [[ $action != check ]]; then
+        printf 'Peer: Warning: replacing platform-synced %s with Peer rules.\n' "$dst" >&2
+      fi
+    else
+      fail "Conflict: $dst (unmanaged or edited)"
+    fi
+    previous[i]=$current
   fi
   if [[ -n $old ]]; then
     awk -v key="$key" 'substr($0, 66) != key' "$draft" > "$draft.new"
@@ -235,6 +246,9 @@ for i in "${changes[@]}"; do
   dst=${destinations[i]}
   check_parents "$dst"
   if [[ -n ${previous[i]} ]]; then
+    if [[ -n ${sync_checks[i]} ]]; then
+      "${sync_checks[i]}" "$dst" "${previous[i]}" || fail "Sync record changed during setup: $dst"
+    fi
     [[ ! -L $dst && -f $dst && $(digest "$dst") == "${previous[i]}" ]] || fail "Changed during setup: $dst"
     mv -f "${pending[i]}" "$dst"
   else
