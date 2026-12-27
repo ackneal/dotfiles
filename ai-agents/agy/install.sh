@@ -1,18 +1,30 @@
 plan_install() {
   root=${project:-${GEMINI_HOME:-$HOME/.gemini}}
   local file roles=(agents/developer.md agents/verifier.md agents/reviewer.md)
-  if [[ $mode == remote && -z $project ]]; then
-    # Keep delegation in the global instructions instead of relying on a Cloud plugin.
-    for file in AGENTS.md agy/rules/AGENTS.md; do
-      [[ -f $peer/$file && ! -L $peer/$file ]] || fail "Invalid source: $peer/$file"
-    done
-    {
-      cat "$peer/AGENTS.md"
-      printf '\n'
-      cat "$peer/agy/rules/AGENTS.md"
-    } > "$stage/GEMINI.md"
-    add_file "$stage/GEMINI.md" "$root/GEMINI.md"
+  local config=$root/config
+  if [[ -n $project ]]; then config=$root/.agents; fi
+  local plugin=$config/plugins/context
+  local rule=$plugin/rules/AGENTS.md addendum=$peer/agy/GEMINI-ADDENDUM.md
 
+  # Existing plugins already supply the addendum. Do not load it twice.
+  if [[ ( $mode == local || -n $project ) && -f $plugin/plugin.json && ( -e $rule || -L $rule ) ]]; then
+    add_file "$peer/AGENTS.md" "$root/GEMINI.md"
+    if [[ $mode == local && -z $project ]]; then
+      [[ -f $addendum && ! -L $addendum ]] || fail "Invalid source: $addendum"
+      local original=$peer/agy/rules/AGENTS.md
+      [[ ! -L $peer/agy/rules && -L $original && $(readlink "$original") == ../GEMINI-ADDENDUM.md ]] || fail "Invalid source: $original"
+      if [[ ! -L $plugin ]]; then
+        [[ ! -L $plugin/rules && -L $rule && $(readlink "$rule") == "$original" ]] || fail "Conflict: $rule"
+      fi
+    else
+      add_file "$addendum" "$rule" copy
+    fi
+  else
+    bash "$peer/agy/render-gemini-md.sh" > "$stage/GEMINI.md"
+    add_file "$stage/GEMINI.md" "$root/GEMINI.md" copy
+  fi
+
+  if [[ $mode == remote && -z $project ]]; then
     root=$HOME/.agents
     add_skills "$root/skills"
     for file in "${roles[@]}"; do
@@ -21,12 +33,8 @@ plan_install() {
     return
   fi
 
-  local config=$root/config
-  if [[ -n $project ]]; then config=$root/.agents; fi
-  local plugin=$config/plugins/context
-  local files=(rules/AGENTS.md "${roles[@]}" plugin.json)
+  local files=("${roles[@]}" plugin.json)
 
-  add_file "$peer/AGENTS.md" "$root/GEMINI.md"
   if [[ $mode == local && -z $project ]]; then
     add_file "$peer/agy/.geminiignore" "$root/.geminiignore"
     add_file "$peer/agy/settings.json" "$root/antigravity-cli/settings.json"

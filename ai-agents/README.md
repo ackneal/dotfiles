@@ -15,9 +15,11 @@ Preserve unrelated settings and leave the attached repository unchanged.
 If you can't save the setup script, return a paste-ready Bash block.
 ```
 
+If Agy Cloud syncs only the shared instructions to `GEMINI.md`, follow the [sync instructions](INSTALL.md#preview-and-install) first. The renderer prints the complete rules, not a setup script.
+
 ### Verify in a new Cloud conversation
 
-If the agent returns a Bash block, add it to the Cloud environment's setup script. Replace any existing Peer block and the old Agy Peer copy loop. Keep unrelated steps. Save the script, then open a new conversation and paste:
+If the agent returns a Peer setup block, add it to the Cloud environment's setup script. Replace any existing Peer block and the old Agy Peer copy loop. Keep unrelated steps. Save the script, then open a new conversation and paste:
 
 ```text
 Without changing anything, list the Peer skills available in this session.
@@ -44,9 +46,9 @@ bash setup.sh
 bash setup.sh --check
 ```
 
-With no target, local setup detects the supported CLIs on `PATH`. To limit the installation, repeat `--target`, for example `bash setup.sh --target pi --target claude`. Local mode links skills to this checkout. Rerun setup after changes to generated Claude files.
+With no target, local setup detects the supported CLIs on `PATH`. To limit the installation, repeat `--target`, for example `bash setup.sh --target pi --target claude`. Local mode links skills to this checkout. Rerun setup to refresh generated Claude and Agy files.
 
-Claude local user setup links the whole plugin at `~/.claude/skills/peer`. Existing Agy `context` links keep their plugin layout. Do not mix Claude's direct and plugin layouts in one configuration. Setup reports conflicts rather than removing an earlier installation.
+Claude local user setup links the whole plugin at `~/.claude/skills/peer`. Do not mix Claude's direct and plugin layouts in one configuration. Setup reports conflicts rather than removing an earlier installation.
 
 ## Remote setup script
 
@@ -63,7 +65,7 @@ bash "$PEER_DIR/setup.sh" --mode remote --target "$PEER_TARGET" --check
 
 Remote mode does not probe the CLI or require a persistent checkout. Discard the source after verification and supply it again for updates. For a hosted user install, omit `--project`:
 
-- **Agy Cloud:** Set `PEER_TARGET=agy`. Peer combines the shared instructions and Agy delegation rules in `~/.gemini/GEMINI.md`. It copies the six skills with their references to `~/.agents/skills/` and the three profiles to `~/.agents/agents/`. Remove any second copy step from the setup script. Do not pass `$HOME` as a project.
+- **Agy Cloud:** Set `PEER_TARGET=agy`. Peer combines shared instructions and Agy delegation rules in `~/.gemini/GEMINI.md`. It skips an identical file without taking ownership. It copies the six skills with their references to `~/.agents/skills/` and the three profiles to `~/.agents/agents/`. Remove any second copy step from the setup script. Do not pass `$HOME` as a project.
 - **Claude Cloud:** Set `PEER_TARGET=claude`. Peer writes `CLAUDE.md`, `skills/peer-*/` and `agents/peer-*.md` under the Claude config directory. No plugin loader is required.
 
 Use `--project` only for an installation inside an existing project. Agy uses a workspace plugin in this scope, not the hosted user layout:
@@ -90,6 +92,8 @@ User paths respect `CLAUDE_CONFIG_DIR`, `GEMINI_HOME`, `CODEX_HOME`, `PI_CODING_
 ## Claude and Agy roles
 
 Both platforms use the same skills but keep separate native profiles. The main session handles planning, integration and delivery. Delegate independent edits to `developer`, acceptance of the integrated change to a fresh `verifier`, and code or document checks to `reviewer`. The verifier can run commands; its no-edit instruction is not a filesystem sandbox.
+
+For new Agy installs, Peer renders `GEMINI.md` from `AGENTS.md`, a blank line and `agy/GEMINI-ADDENDUM.md`. If a local or project `context` plugin already supplies the delegation rules, Peer keeps them there and uses only the shared instructions in `GEMINI.md`.
 
 Agy local user and project installs use the `context` plugin. Project installs copy it even in local mode because Agy ignores workspace manifests linked outside the project. Rerun setup after changing copied profiles. An existing local plugin link exposes the checkout's skills and MCP settings. Agy Cloud setup copies the skills and profiles without installing the plugin or MCP settings. Check the available skills and subagents in a fresh Cloud conversation, not the local plugin list.
 

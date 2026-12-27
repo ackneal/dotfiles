@@ -39,6 +39,18 @@ bash "${PEER_DIR:?}/setup.sh" "${args[@]}" --dry-run
 
 Check the destination paths. Stop on a conflict, a nonzero exit or an unexpected scope. Do not delete, rename or overwrite existing configuration to make setup succeed. For verification only, skip the write and run `--check`.
 
+**Agy Cloud:** If the platform syncs only the shared `AGENTS.md` content to `GEMINI.md`, stop. Return the complete rendered `GEMINI.md` or this command to print it from the same revision:
+
+```bash
+bash "$PEER_DIR/agy/render-gemini-md.sh"
+```
+
+Ask the platform owner to configure Agy Cloud to sync the rendered output as `GEMINI.md` instead of syncing the shared `ai-agents/AGENTS.md` directly. Never edit the shared base, the synced destination, symlinks or ownership records. Do not install a separate global `AGENTS.md`.
+
+If Agy cannot use a separate sync source, report setup as blocked. Otherwise wait for sync and rerun the preview at the same revision. Peer skips an identical unmanaged file.
+
+After a successful preview, install:
+
 ```bash
 bash "$PEER_DIR/setup.sh" "${args[@]}"
 ```

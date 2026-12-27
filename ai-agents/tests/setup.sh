@@ -41,13 +41,34 @@ for role in developer verifier reviewer; do
   done
   grep -Fxq 'subagent: true' "$src/agy/agents/$role.md"
   grep -Fxq 'mainAgent: false' "$src/agy/agents/$role.md"
-  grep -Fq "\`$role\`" "$src/agy/rules/AGENTS.md"
+  grep -Fq "\`$role\`" "$src/agy/GEMINI-ADDENDUM.md"
   grep -Fq "\`peer:$role\`" "$src/claude/CLAUDE-ADDENDUM.md"
 done
 grep -Fxq 'tools: [read_file]' "$src/agy/agents/reviewer.md"
 grep -Fxq 'tools: [read_file, run_command, manage_task]' "$src/agy/agents/verifier.md"
 grep -Fxq 'tools: Read, Grep, Glob' "$src/claude/agents/reviewer.md"
 grep -Fxq 'tools: Read, Grep, Glob, Bash' "$src/claude/agents/verifier.md"
+
+# Cloud sync must supply the complete file. Never append to or claim a synced file.
+export HOME="$sandbox/agy synced"
+args=(--mode remote --target agy)
+mkdir -p "$HOME/.gemini"
+gemini=$HOME/.gemini/GEMINI.md
+cp "$src/AGENTS.md" "$gemini"
+reject "Conflict: $gemini" "${args[@]}" --dry-run
+reject "Conflict: $gemini" "${args[@]}"
+cmp "$src/AGENTS.md" "$gemini"
+[[ ! -e $HOME/.agents && ! -e $HOME/.gemini/.peer-manifest ]]
+bash "$src/agy/render-gemini-md.sh" > "$sandbox/rendered.md"
+{ cat "$src/AGENTS.md"; printf '\n'; cat "$src/agy/GEMINI-ADDENDUM.md"; } | cmp - "$sandbox/rendered.md"
+cp "$sandbox/rendered.md" "$gemini"
+setup "${args[@]}" --dry-run
+setup "${args[@]}"
+setup "${args[@]}" --check
+cmp "$sandbox/rendered.md" "$gemini"
+[[ ! -e $HOME/.gemini/AGENTS.md && ! -e $HOME/.gemini/.peer-manifest ]]
+[[ -s $HOME/.agents/skills/handoff/SKILL.md && -s $HOME/.agents/agents/developer.md ]]
+echo 'PASS Agy Cloud accepts only complete synced instructions without claiming them'
 
 # Test both layouts without relying on an installed CLI or real configuration.
 for mode in local remote; do
@@ -61,7 +82,7 @@ for mode in local remote; do
   setup "${args[@]}" --project "$project" --check
   [[ ! -e $HOME && ! -e $project/.geminiignore && ! -e $project/.opencode/opencode.json ]]
   cmp "$src/AGENTS.md" "$project/AGENTS.md"
-  cmp "$src/AGENTS.md" "$project/GEMINI.md"
+  cmp "$sandbox/rendered.md" "$project/GEMINI.md"
   cmp "$src/pi/SYSTEM.md" "$project/.pi/SYSTEM.md"
 
   setup "${args[@]}"
@@ -80,24 +101,26 @@ for mode in local remote; do
     done
   done
   for plugin in "${plugins[@]}"; do
-    for file in plugin.json rules/AGENTS.md agents/{developer,verifier,reviewer}.md; do
+    [[ ! -e $plugin/rules ]]
+    for file in plugin.json agents/{developer,verifier,reviewer}.md; do
       cmp "$src/agy/$file" "$plugin/$file"
       if [[ $plugin == "$project/"* ]]; then [[ ! -L $plugin/$file ]]; fi
     done
     [[ ! -e $plugin/mcp_config.json && ! -e $plugin/settings.json && ! -e $plugin/skills ]]
   done
   if [[ $mode == local ]]; then
-    [[ -L $HOME/.pi/agent/skills/handoff && -L $HOME/.gemini/GEMINI.md ]]
+    [[ -L $HOME/.pi/agent/skills/handoff ]]
     [[ -L $HOME/.gemini/antigravity-cli/settings.json && -L $HOME/.config/opencode/opencode.json ]]
   else
     [[ -z $(find "$HOME" "$project" -type l -print) ]]
     [[ ! -e $HOME/.gemini/antigravity-cli && ! -e $HOME/.config/opencode/opencode.json ]]
     [[ ! -e $HOME/.gemini/config && ! -e $agy_config/plugins && ! -e $agy_config/rules ]]
-    { cat "$src/AGENTS.md"; printf '\n'; cat "$src/agy/rules/AGENTS.md"; } | cmp - "$HOME/.gemini/GEMINI.md"
     for role in developer verifier reviewer; do
       cmp "$src/agy/agents/$role.md" "$agy_config/agents/$role.md"
     done
   fi
+  cmp "$sandbox/rendered.md" "$HOME/.gemini/GEMINI.md"
+  [[ ! -L $HOME/.gemini/GEMINI.md && ! -e $HOME/.gemini/AGENTS.md ]]
   echo "PASS $mode: project and user layouts, repeated setup, checks, scope and references"
 done
 
@@ -140,6 +163,8 @@ setup "${args[@]}" --dry-run
 setup "${args[@]}"
 setup "${args[@]}" --check
 [[ -s $GEMINI_HOME/GEMINI.md && ! -e $HOME/.gemini ]]
+{ cat "$src/AGENTS.md"; printf '\n'; cat "$src/agy/GEMINI-ADDENDUM.md"; } | cmp - "$GEMINI_HOME/GEMINI.md"
+[[ ! -e $GEMINI_HOME/AGENTS.md ]]
 unset GEMINI_HOME
 [[ $(cat "$HOME/.agents/skills/other/SKILL.md") == keep ]]
 # Both roots can resolve to the same manifest even on a fresh installation.
@@ -177,6 +202,39 @@ for mode in local remote; do
   reject 'unexpected files' --target agy --mode "$mode" --project "$work"
   [[ ! -e $plugin/plugin.json && ! -e $work/GEMINI.md && $(cat "$plugin/hooks.json") == '{}' ]]
 done
+
+# Preserve the addendum in an existing plugin instead of loading it twice.
+for layout in linked copied; do
+  export HOME="$sandbox/old-$layout"
+  root=$HOME/.gemini
+  plugin=$root/config/plugins/context
+  args=(--target agy)
+  if [[ $layout == copied ]]; then
+    root=$HOME/project
+    plugin=$root/.agents/plugins/context
+    args+=(--mode remote --project "$root")
+  fi
+  mkdir -p "$plugin/rules"
+  if [[ $layout == linked ]]; then
+    ln -s "$src/AGENTS.md" "$root/GEMINI.md"
+    ln -s "$src/agy/plugin.json" "$plugin/plugin.json"
+    ln -s "$src/agy/rules/AGENTS.md" "$plugin/rules/AGENTS.md"
+  else
+    cp "$src/AGENTS.md" "$root/GEMINI.md"
+    cp "$src/agy/plugin.json" "$plugin/plugin.json"
+    cp "$src/agy/GEMINI-ADDENDUM.md" "$plugin/rules/AGENTS.md"
+  fi
+  setup "${args[@]}"
+  setup "${args[@]}" --check
+  cmp "$src/AGENTS.md" "$root/GEMINI.md"
+  cmp "$src/agy/GEMINI-ADDENDUM.md" "$plugin/rules/AGENTS.md"
+  if [[ $layout == linked ]]; then
+    ln -s "$src/agy/GEMINI-ADDENDUM.md" "$sandbox/alias"
+    ln -sf "$sandbox/alias" "$plugin/rules/AGENTS.md"
+    reject "Conflict: $plugin/rules/AGENTS.md" "${args[@]}" --check
+  fi
+done
+export HOME=$sandbox/isolated
 
 # Existing plugins must reach the shared skills, and Claude layouts must not mix.
 legacy=$sandbox/legacy
