@@ -24,7 +24,7 @@ Mode: Read-only. Return the proposal to the caller. Do not implement, save, publ
 ### 3. Resolve decisions
 
 - Follow relevant product precedents within scope. Prefer the option that changes the least existing behavior. State assumptions and trade-offs.
-- Ask only when the answer affects the outcome, scope or acceptance. Recommend one safe default when possible. Separate blockers from choices that can wait.
+- Resolve material decisions about architecture, contracts and behavior with the owner. Leave reversible implementation details to the implementer. Ask only when the answer affects the outcome, scope, design constraints or acceptance. Recommend one safe default when possible.
 - If a blocker remains, name the decision or evidence needed. Do not treat silence as agreement. Before deferring requested work, explain the cost and wait for the owner's decision.
 
 ### 4. Structure the work
@@ -46,4 +46,4 @@ Mode: Read-only. Return the proposal to the caller. Do not implement, save, publ
 
 ## Output
 
-Return the complete current plan in build order after each revision. Include the overall outcome, flow, scope, exclusions, decisions and assumptions. For each item, give its dependencies, readiness, verification method and concrete inputs and expected results when known. For blocked work, state the reason and next action.
+Return the complete current plan in build order after each revision. Include the outcome, flow, scope and exclusions. Distinguish agreed decisions, assumptions, implementation choices and unresolved blockers. For each item, give its dependencies, readiness, acceptance criteria, verification method and concrete inputs and expected results when known. For blocked work, state the reason and next action.
