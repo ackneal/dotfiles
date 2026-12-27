@@ -150,6 +150,11 @@ records=()
 previous=()
 record_copy() {
   local manifest=$root/.peer-manifest key=${dst#"$root/"} index=0 old hash
+  # Different configuration roots can name the same directory before it exists.
+  while [[ $manifest == *//* || $manifest == */./* ]]; do
+    manifest=${manifest//\/\//\/}
+    manifest=${manifest//\/.\//\/}
+  done
   while [[ $index -lt ${#records[@]} && ${records[index]} != "$manifest" ]]; do
     index=$((index + 1))
   done

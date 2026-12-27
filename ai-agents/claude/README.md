@@ -1,12 +1,14 @@
 # Peer for Claude Code
 
-Use the [shared installer](../README.md) with `--target claude`. It renders `CLAUDE.md` from `AGENTS.md` and `CLAUDE-ADDENDUM.md`. New installations use direct skill and agent discovery rather than requiring a plugin loader.
+Use the [shared installer](../README.md) with `--target claude`. It renders `CLAUDE.md` from `AGENTS.md` and `CLAUDE-ADDENDUM.md`. The verifier can run Bash; its no-edit rule is an instruction, not a filesystem sandbox.
 
-- Local mode links the six skills and generates `peer-developer`, `peer-verifier` and `peer-reviewer` from the role files, keeping their model settings.
-- Remote mode copies the skills and references, rewrites skill names and sibling links with `peer-`, and renders the three agents with `model: inherit`. The remote service must allow subagents. The verifier can run Bash; its no-edit rule is an instruction, not a filesystem sandbox.
-- Existing local `~/.claude/skills/peer` links to this checkout retain the `peer:` plugin layout. Do not enable both layouts in one session. Older rendered instructions without a matching `.peer-manifest` entry require manual reconciliation if they differ.
+- Local user setup links the plugin at `~/.claude/skills/peer`. Skills and agents use the `peer:` namespace and keep their model settings.
+- Local project setup links individual skills and generates `peer-` agent files under `.claude/` in the project.
+- Remote setup copies standalone `skills/peer-<name>/` and `agents/peer-<name>.md` files, rewrites sibling links and renders all three agents with `model: inherit`. The remote service must allow subagents.
 
-Start a fresh session after setup. Check skill and agent discovery separately from `setup.sh --check`. In particular, a link under `skills/` does not prove Claude loaded a plugin. If the legacy roles are missing, use the direct installation layout or load the plugin explicitly with `claude --plugin-dir /absolute/path/to/ai-agents/claude`.
+Do not enable both layouts in one session. If a previous local user installation contains standalone skills or agents, reconcile the reported paths before switching. Setup never removes those files for you.
+
+Start a fresh session after setup. Check skill and agent discovery separately from `setup.sh --check`. In particular, a link under `skills/` does not prove Claude loaded a plugin. If the local roles are missing, load the plugin explicitly with `claude --plugin-dir /absolute/path/to/ai-agents/claude`.
 
 ## Selective Cloud installs
 

@@ -2,17 +2,39 @@
 
 Install shared instructions and six coding skills for Claude Code, Antigravity (Agy), Codex, Pi or OpenCode. Use `setup.sh` from this directory. It configures an existing agent; it does not install a CLI, authenticate or start a session.
 
-## Ask an agent to install Peer
+## Cloud installation
 
-Give the agent access to a trusted checkout and paste this prompt:
+Paste this prompt into the **Cloud agent's chat**, not the setup script editor. The agent needs read access to `ackneal/dotfiles`.
 
-> Follow `ai-agents/INSTALL.md` to install Peer for the current coding agent only. Preview the changes, preserve my existing configuration, then verify the installation.
+```text
+Install Peer for the current Cloud agent only. Follow this guide:
+https://github.com/ackneal/dotfiles/blob/master/ai-agents/INSTALL.md
 
-For a project-only copy, add “Use remote mode with this project as the scope. Do not change my global configuration.” For a hosted checkout, provide the [install guide](INSTALL.md) URL at the approved commit and access to the same repository revision. A link to the guide alone is not an installer.
+Configure this environment for future sessions and verify the installation.
+Preserve unrelated settings and leave the attached repository unchanged.
+If you can't save the setup script, return a paste-ready Bash block.
+```
+
+### Verify in a new Cloud conversation
+
+If the agent returns a Bash block, add it to the Cloud environment's setup script. Replace any existing Peer block and the old Agy Peer copy loop. Keep unrelated steps. Save the script, then open a new conversation and paste:
+
+```text
+Without changing anything, list the Peer skills available in this session.
+On Claude, check peer-developer, peer-verifier and peer-reviewer.
+On Agy, check developer, verifier and reviewer.
+Use native discovery, not just files on disk. Report anything unconfirmed.
+```
 
 ## Local checkout
 
-Keep the checkout in place. **Local user setup links personal configuration for Agy and OpenCode.** Agy's `settings.json` can grant workspace trust and skip command or artifact approval. Review it before running setup. For skills and rules without personal settings, use `--mode remote --target agy` or `--mode remote --target opencode` instead.
+Keep the checkout in place. To install from a trusted checkout, paste this prompt:
+
+> Follow `ai-agents/INSTALL.md` to install Peer for the current coding agent only. Preview the changes, preserve my existing configuration, then verify the installation.
+
+For a project-only copy, add “Use remote mode with this project as the scope. Do not change my global configuration.”
+
+**Local user setup links personal configuration for Agy and OpenCode.** Agy's `settings.json` can grant workspace trust and skip command or artifact approval. Review it before running setup. To avoid personal settings, use project scope or a remote layout supported by your runtime.
 
 From `ai-agents/`, run:
 
@@ -24,7 +46,7 @@ bash setup.sh --check
 
 With no target, local setup detects the supported CLIs on `PATH`. To limit the installation, repeat `--target`, for example `bash setup.sh --target pi --target claude`. Local mode links skills to this checkout. Rerun setup after changes to generated Claude files.
 
-Existing Agy context and Claude Peer plugin links to this checkout keep their previous layout. Reconcile any existing Claude skill layouts before switching modes. Setup does not remove the old installation for you.
+Claude local user setup links the whole plugin at `~/.claude/skills/peer`. Existing Agy `context` links keep their plugin layout. Do not mix Claude's direct and plugin layouts in one configuration. Setup reports conflicts rather than removing an earlier installation.
 
 ## Remote setup script
 
@@ -39,7 +61,12 @@ bash "$PEER_DIR/setup.sh" --mode remote --target "$PEER_TARGET"
 bash "$PEER_DIR/setup.sh" --mode remote --target "$PEER_TARGET" --check
 ```
 
-Remote mode does not probe the CLI or require a persistent checkout. You can discard the source after verification. To check or update later, supply the source again. If the service does not preserve the setup user's home directory, use an existing project directory that persists into the agent session:
+Remote mode does not probe the CLI or require a persistent checkout. Discard the source after verification and supply it again for updates. For a hosted user install, omit `--project`:
+
+- **Agy Cloud:** Set `PEER_TARGET=agy`. Peer combines the shared instructions and Agy delegation rules in `~/.gemini/GEMINI.md`. It copies the six skills with their references to `~/.agents/skills/` and the three profiles to `~/.agents/agents/`. Remove any second copy step from the setup script. Do not pass `$HOME` as a project.
+- **Claude Cloud:** Set `PEER_TARGET=claude`. Peer writes `CLAUDE.md`, `skills/peer-*/` and `agents/peer-*.md` under the Claude config directory. No plugin loader is required.
+
+Use `--project` only for an installation inside an existing project. Agy uses a workspace plugin in this scope, not the hosted user layout:
 
 ```bash
 bash "$PEER_DIR/setup.sh" --mode remote --target "$PEER_TARGET" --project "$PWD"
@@ -52,19 +79,19 @@ bash "$PEER_DIR/setup.sh" --mode remote --target "$PEER_TARGET" --project "$PWD"
 
 | Target | User defaults | Project scope |
 | --- | --- | --- |
-| `claude` | `~/.claude/{CLAUDE.md,skills/,agents/}` | `CLAUDE.md`, `.claude/{skills/,agents/}` |
-| `agy` | `~/.gemini/GEMINI.md`, `~/.gemini/config/{skills/,plugins/context/}` | `GEMINI.md`, `.agents/{skills/,plugins/context/}` |
+| `claude` | `~/.claude/CLAUDE.md`, `~/.claude/skills/peer` (local) or the Cloud layout above | `CLAUDE.md`, `.claude/{skills/,agents/}` |
+| `agy` | `~/.gemini/GEMINI.md`, `~/.gemini/config/{skills/,plugins/context/}` (local) or the Cloud layout above | `GEMINI.md`, `.agents/{skills/,plugins/context/}` |
 | `codex` | `~/.codex/{AGENTS.md,skills/}` | `AGENTS.md`, `.agents/skills/` |
 | `pi` | `~/.pi/agent/{AGENTS.md,SYSTEM.md,skills/}` | `AGENTS.md`, `.pi/{SYSTEM.md,skills/}` |
 | `opencode` | `~/.config/opencode/{AGENTS.md,skills/}` | `AGENTS.md`, `.opencode/skills/` |
 
-User paths respect `CLAUDE_CONFIG_DIR`, `GEMINI_HOME`, `CODEX_HOME`, `PI_CODING_AGENT_DIR` and `XDG_CONFIG_HOME`, respectively. Local OpenCode uses its reported config path when available. Pi's `SYSTEM.md` replaces the default system prompt. See [Claude layouts](claude/README.md) for selective installs.
+User paths respect `CLAUDE_CONFIG_DIR`, `GEMINI_HOME`, `CODEX_HOME`, `PI_CODING_AGENT_DIR` and `XDG_CONFIG_HOME`, respectively. `GEMINI_HOME` changes the Gemini config root, not `$HOME/.agents`. Local OpenCode uses its reported config path when available. Pi's `SYSTEM.md` replaces the default system prompt. See [Claude layouts](claude/README.md) for selective installs.
 
 ## Claude and Agy roles
 
 Both platforms use the same skills but keep separate native profiles. The main session handles planning, integration and delivery. Delegate independent edits to `developer`, acceptance of the integrated change to a fresh `verifier`, and code or document checks to `reviewer`. The verifier can run commands; its no-edit instruction is not a filesystem sandbox.
 
-Agy's `context` plugin supplies three roles and their routing rule. Project installs copy the plugin even in local mode because Agy ignores workspace manifests linked outside the project. Rerun setup after changing the roles. New installations keep skills outside the plugin and do not bundle MCP servers. The previous local plugin link still exposes the checkout's skills and MCP settings. Check `agy plugin list --json` for user-level discovery. For a project install, confirm availability inside the intended workspace. If a hosted runner does not load workspace plugins, install in the runner's persistent user configuration instead, with permission.
+Agy local user and project installs use the `context` plugin. Project installs copy it even in local mode because Agy ignores workspace manifests linked outside the project. Rerun setup after changing copied profiles. An existing local plugin link exposes the checkout's skills and MCP settings. Agy Cloud setup copies the skills and profiles without installing the plugin or MCP settings. Check the available skills and subagents in a fresh Cloud conversation, not the local plugin list.
 
 ## Updates and conflicts
 

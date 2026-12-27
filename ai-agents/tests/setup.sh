@@ -68,12 +68,18 @@ for mode in local remote; do
   setup "${args[@]}"
   grep -q 'files match' "$sandbox/output"
   setup "${args[@]}" --check
-  for dir in "$HOME/.codex" "$HOME/.gemini/config" "$HOME/.pi/agent" "$HOME/.config/opencode" "$project/.agents" "$project/.pi" "$project/.opencode"; do
+  agy_config=$HOME/.agents
+  plugins=("$project/.agents/plugins/context")
+  if [[ $mode == local ]]; then
+    agy_config=$HOME/.gemini/config
+    plugins+=("$agy_config/plugins/context")
+  fi
+  for dir in "$HOME/.codex" "$agy_config" "$HOME/.pi/agent" "$HOME/.config/opencode" "$project/.agents" "$project/.pi" "$project/.opencode"; do
     for file in "$src"/skills/*/SKILL.md "$src"/skills/*/references/*.md; do
       cmp "$file" "$dir/${file#"$src/"}"
     done
   done
-  for plugin in "$HOME/.gemini/config/plugins/context" "$project/.agents/plugins/context"; do
+  for plugin in "${plugins[@]}"; do
     for file in plugin.json rules/AGENTS.md agents/{developer,verifier,reviewer}.md; do
       cmp "$src/agy/$file" "$plugin/$file"
       if [[ $plugin == "$project/"* ]]; then [[ ! -L $plugin/$file ]]; fi
@@ -86,6 +92,11 @@ for mode in local remote; do
   else
     [[ -z $(find "$HOME" "$project" -type l -print) ]]
     [[ ! -e $HOME/.gemini/antigravity-cli && ! -e $HOME/.config/opencode/opencode.json ]]
+    [[ ! -e $HOME/.gemini/config && ! -e $agy_config/plugins && ! -e $agy_config/rules ]]
+    { cat "$src/AGENTS.md"; printf '\n'; cat "$src/agy/rules/AGENTS.md"; } | cmp - "$HOME/.gemini/GEMINI.md"
+    for role in developer verifier reviewer; do
+      cmp "$src/agy/agents/$role.md" "$agy_config/agents/$role.md"
+    done
   fi
   echo "PASS $mode: project and user layouts, repeated setup, checks, scope and references"
 done
@@ -96,6 +107,7 @@ file=$HOME/.codex/AGENTS.md
 cmp "$sandbox/offline/AGENTS.md" "$file"
 [[ -s $project/.agents/skills/code-review/references/github-review.md ]]
 [[ -s $project/.agents/plugins/context/agents/verifier.md ]]
+[[ -s $HOME/.agents/agents/verifier.md && -s $HOME/.agents/skills/write-artifact/references/ticket.md ]]
 mv "$sandbox/offline" "$src"
 args=(--target codex --mode remote)
 rm "$file"
@@ -112,13 +124,41 @@ reject 'Conflict:' "${args[@]}"
 grep -q 'user changes' "$file"
 echo 'PASS managed updates, missing file repair and manual edit protection'
 
+# Cloud rules and profiles have separate roots but share a single preflight.
+export HOME="$sandbox/agy cloud"
+args=(--mode remote --target agy)
+mkdir -p "$HOME/.agents/skills/other" "$HOME/.agents/agents"
+printf 'keep\n' > "$HOME/.agents/skills/other/SKILL.md"
+printf 'manual\n' > "$HOME/.agents/agents/reviewer.md"
+export GEMINI_HOME="$sandbox/custom gemini"
+reject 'Conflict:' "${args[@]}"
+[[ ! -e $GEMINI_HOME && ! -e $HOME/.agents/skills/handoff ]]
+[[ $(cat "$HOME/.agents/agents/reviewer.md") == manual ]]
+rm "$HOME/.agents/agents/reviewer.md"
+setup "${args[@]}" --dry-run
+[[ ! -e $GEMINI_HOME && ! -e $HOME/.agents/agents/verifier.md ]]
+setup "${args[@]}"
+setup "${args[@]}" --check
+[[ -s $GEMINI_HOME/GEMINI.md && ! -e $HOME/.gemini ]]
+unset GEMINI_HOME
+[[ $(cat "$HOME/.agents/skills/other/SKILL.md") == keep ]]
+# Both roots can resolve to the same manifest even on a fresh installation.
+export HOME="$sandbox/shared root"
+GEMINI_HOME="$HOME/.agents/" setup "${args[@]}"
+printf '\nUpdated profile.\n' >> "$src/agy/agents/reviewer.md"
+GEMINI_HOME="$HOME/.agents/." setup "${args[@]}"
+cmp "$src/agy/agents/reviewer.md" "$HOME/.agents/agents/reviewer.md"
+GEMINI_HOME="$HOME/.agents" setup "${args[@]}" --check
+cp "$repo/agy/agents/reviewer.md" "$src/agy/agents/reviewer.md"
+echo 'PASS Agy Cloud roots, conflicts and unrelated skills'
+
 export HOME=$sandbox/isolated
 mkdir -p "$HOME/.gemini" "$sandbox/outside"
 printf 'mine\n' > "$HOME/.gemini/GEMINI.md"
 reject 'Conflict:' --mode remote --target codex --target agy
 [[ ! -e $HOME/.codex && $(cat "$HOME/.gemini/GEMINI.md") == mine ]]
 ln -s "$sandbox/outside" "$HOME/.codex"
-reject 'Unsafe directory' "${args[@]}"
+reject 'Unsafe directory' --mode remote --target codex
 [[ -z $(ls -A "$sandbox/outside") ]]
 mkdir "$sandbox/bin"
 printf '#!/bin/sh\nexit 1\n' > "$sandbox/bin/pi"
@@ -181,6 +221,26 @@ grep -q 'Broken link' "$sandbox/output"
 cp "$repo/skills/code-review/references/github-review.md" "$src/skills/code-review/references/"
 echo 'PASS failed staging and incomplete source protection'
 
+# A new local Claude home must discover the same plugin as an existing link.
+setup --target claude
+setup --target claude --check
+[[ -L $HOME/.claude/skills/peer && $HOME/.claude/skills/peer -ef $src/claude ]]
+[[ ! -e $HOME/.claude/agents ]]
+for role in developer verifier reviewer; do
+  grep -Fq "peer:$role" "$HOME/.claude/CLAUDE.md"
+  cmp "$src/claude/agents/$role.md" "$HOME/.claude/skills/peer/agents/$role.md"
+done
+mv "$src/claude/agents/reviewer.md" "$sandbox/reviewer.md"
+reject 'Missing Claude agent: reviewer' --target claude --check
+mv "$sandbox/reviewer.md" "$src/claude/agents/reviewer.md"
+reject 'reconcile the Claude plugin' --mode remote --target claude --dry-run
+HOME=$sandbox/cloud-claude setup --mode remote --target claude --dry-run
+for path in CLAUDE.md agents/peer-{developer,verifier,reviewer}.md skills/peer-implement-change/SKILL.md; do
+  grep -Fqx "  copy $sandbox/cloud-claude/.claude/$path" "$sandbox/output"
+done
+[[ ! -e $sandbox/cloud-claude ]]
+echo 'PASS Claude local plugin and flattened Cloud preview'
+
 args=(--target claude --mode remote --project "$project")
 setup "${args[@]}" --dry-run
 grep -Fq "$project/.claude/agents/peer-verifier.md" "$sandbox/output"
@@ -201,7 +261,4 @@ for role in reviewer verifier developer; do
   grep -Fq "peer-$role" "$project/CLAUDE.md"
 done
 grep -Fq '../peer-code-review/references/github-review.md' "$project/.claude/skills/peer-address-review/SKILL.md"
-setup --target claude
-setup --target claude --check
-[[ -L $HOME/.claude/skills/handoff && -f $HOME/.claude/agents/peer-reviewer.md ]]
-echo 'PASS Claude local and remote roles and references'
+echo 'PASS Claude remote roles and references'
