@@ -29,6 +29,7 @@ Prepare the **Map** only for new packages, modules, layers, interface boundaries
 ### 3. Implement and integrate
 
 - Start with the owning module and nearest sibling. For new behavior or a bug fix, demonstrate the gap with a focused check before changing production code when feasible.
+- For each added condition, error path, configuration or wiring change whose silent regression would break behavior, confirm a test fails on an assertion when that change is removed or inverted.
 - Make the smallest complete change. Keep plans and design drafts in their agreed location, not as extra files committed with code.
 - For small or coupled changes, or when no implementation agent is available, work directly. Otherwise delegate independent changes in parallel. Specify the outcome, non-overlapping file scopes, applicable rules, skill paths and checks.
 - Inspect and integrate results before starting dependent work.
@@ -50,6 +51,7 @@ Prepare the **Map** only for new packages, modules, layers, interface boundaries
 
 Hand off only the exact candidate that passed acceptance. Stop before review for any failed or blocked required gate except a proven unrelated failure under **Verify the integrated candidate**.
 
+- Run any applicable project self-review skill or checklist on the diff before handing off. If repository guidance requires one that is unavailable in this environment, report the gap in the handoff.
 - Include the candidate, baseline, scope, acceptance evidence and applicable structure checks in the handoff.
 - If the caller manages review, return the handoff. Otherwise run the bundled [code-review](../code-review/SKILL.md) in the main session. If missing, return the handoff and report review as not run. Do not substitute a skill by name.
 - For internal review, assess findings and fix confirmed `Required` issues within scope without asking again. Repeat **Check structure** before editing and **Verify the integrated candidate** afterward. Have the reviewer confirm the fixes before reporting completion.

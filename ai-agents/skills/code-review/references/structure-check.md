@@ -59,7 +59,7 @@ Apply the same criteria when writing and reviewing. Use the project's architectu
 - Check every changed line against the goal, including shared code, comments and import aliases. Preserve unrelated edits by others. Use comments for non-obvious reasons, not code summaries or task history.
 - Compare existing callers and old clients before and after. Outside the feature, require identical results unless a change was agreed.
 - Identify the rule and failure path each test proves. Treat defaults, constants, constructors and framework integrations as potential contracts. Account for distinct failures at different layers.
-- Recommend removing tests only when they prove no distinct behavior, boundary or regression. Identify affected behavior that lacks coverage.
+- Recommend removing tests only when they prove no distinct behavior, boundary or regression. Identify affected behavior that lacks coverage, including added conditions, error paths, configuration or wiring whose removal or inversion no test assertion would catch.
 - Use one table per function with a complete arrange–act–assert case per row. Distinguish the intended path from unrelated errors. Use realistic mocks and fixtures, exercise invalid inputs explicitly and clean up after failures. Test observable effects rather than replacing removed bookkeeping.
 
 ## Report
