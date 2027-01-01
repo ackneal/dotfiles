@@ -83,11 +83,11 @@ bash "$PEER_DIR/setup.sh" --mode remote --target "$PEER_TARGET" --project "$PWD"
 | --- | --- | --- |
 | `claude` | `~/.claude/CLAUDE.md`, `~/.claude/skills/peer` (local) or the Cloud layout above | `CLAUDE.md`, `.claude/{skills/,agents/}` |
 | `agy` | `~/.gemini/GEMINI.md`, `~/.gemini/config/{skills/,plugins/context/}` (local) or the Cloud layout above | `GEMINI.md`, `.agents/{skills/,plugins/context/}` |
-| `codex` | `~/.codex/{AGENTS.md,skills/}` | `AGENTS.md`, `.agents/skills/` |
+| `codex` | `~/.codex/AGENTS.md`, `~/.agents/skills/` | `AGENTS.md`, `.agents/skills/` |
 | `pi` | `~/.pi/agent/{AGENTS.md,SYSTEM.md,skills/}` | `AGENTS.md`, `.pi/{SYSTEM.md,skills/}` |
 | `opencode` | `~/.config/opencode/{AGENTS.md,skills/}` | `AGENTS.md`, `.opencode/skills/` |
 
-User paths respect `CLAUDE_CONFIG_DIR`, `GEMINI_HOME`, `CODEX_HOME`, `PI_CODING_AGENT_DIR` and `XDG_CONFIG_HOME`, respectively. `GEMINI_HOME` changes the Gemini config root, not `$HOME/.agents`. Local OpenCode uses its reported config path when available. Pi's `SYSTEM.md` replaces the default system prompt. See [Claude layouts](claude/README.md) for selective installs.
+User paths respect `CLAUDE_CONFIG_DIR`, `GEMINI_HOME`, `CODEX_HOME`, `PI_CODING_AGENT_DIR` and `XDG_CONFIG_HOME`, respectively. `CODEX_HOME` controls the location of Codex `AGENTS.md`. Codex user skills always use `~/.agents/skills/`. `GEMINI_HOME` changes only the Gemini config root. Local OpenCode uses its reported config path when available. Pi's `SYSTEM.md` replaces the default system prompt. See [Claude layouts](claude/README.md) for selective installs.
 
 ## Claude and Agy roles
 
