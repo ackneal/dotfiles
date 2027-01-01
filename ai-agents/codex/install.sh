@@ -4,6 +4,7 @@ plan_install() {
   if [[ -n $project ]]; then
     add_skills "$project/.agents/skills"
   else
+    root=$HOME/.agents
     add_skills "$root/skills"
   fi
 }

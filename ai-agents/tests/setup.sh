@@ -164,6 +164,13 @@ for mode in local remote; do
   cmp "$sandbox/rendered.md" "$project/GEMINI.md"
   cmp "$src/pi/SYSTEM.md" "$project/.pi/SYSTEM.md"
 
+  setup --mode "$mode" --target codex
+  cmp "$src/AGENTS.md" "$HOME/.codex/AGENTS.md"
+  [[ ! -e $HOME/.codex/skills ]]
+  for file in "$src"/skills/*/SKILL.md; do
+    cmp "$file" "$HOME/.agents/${file#"$src/"}"
+  done
+
   setup "${args[@]}"
   setup "${args[@]}"
   grep -q 'files match' "$sandbox/output"
@@ -174,7 +181,7 @@ for mode in local remote; do
     agy_config=$HOME/.gemini/config
     plugins+=("$agy_config/plugins/context")
   fi
-  for dir in "$HOME/.codex" "$agy_config" "$HOME/.pi/agent" "$HOME/.config/opencode" "$project/.agents" "$project/.pi" "$project/.opencode"; do
+  for dir in "$HOME/.agents" "$agy_config" "$HOME/.pi/agent" "$HOME/.config/opencode" "$project/.agents" "$project/.pi" "$project/.opencode"; do
     for file in "$src"/skills/*/SKILL.md "$src"/skills/*/references/*.md; do
       cmp "$file" "$dir/${file#"$src/"}"
     done
